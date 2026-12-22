@@ -449,7 +449,7 @@ async function dashboard(req, res, url) {
   const [, , what, id, action] = url.pathname.split("/").map(decodeURIComponent);
   const find = () => { const p = config.providers.find((x) => x.id === id); if (!p) throw bad("Provider tidak ditemukan"); return p; };
   switch (`${req.method} ${what}${action ? "/" + action : ""}`) {
-    case "GET state": return json(res, 200, { app: "lajur", version: U.current(), update: U.pending(), key: config.key, port: config.port, saver: !!config.saver, providers: config.providers.map(publicProvider), routes: config.routes.map(publicRoute), clients: config.clients, names: store.modelNames() });
+    case "GET state": return json(res, 200, { app: "lajur", version: U.running, update: U.pending(), key: config.key, port: config.port, saver: !!config.saver, providers: config.providers.map(publicProvider), routes: config.routes.map(publicRoute), clients: config.clients, names: store.modelNames() });
     case "GET live":
       res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store" });
       res.write(JSON.stringify({ active: [...active.values()] }) + "\n");

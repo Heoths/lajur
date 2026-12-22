@@ -10,6 +10,7 @@ const store = require("./store");
 const SOURCE = { api: "https://api.github.com/repos/Heoths/lajur/releases/latest", files: "https://github.com/Heoths/lajur/releases/download/" };
 const HERE = { dir: __dirname };
 const current = () => JSON.parse(fs.readFileSync(path.join(HERE.dir, "package.json"), "utf8")).version;
+const running = current(); // what this process was started with, also after the files were replaced
 const bad = (m, status = 502) => Object.assign(new Error(m), { status });
 const parts = (v) => String(v).replace(/^[^\d]*/, "").split(/[.-]/).slice(0, 3).map((n) => Number(n) || 0);
 const newer = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -73,4 +74,4 @@ async function install() {
   } finally { busy = false; }
 }
 
-module.exports = { SOURCE, HERE, current, newer, check, pending, install, unpack };
+module.exports = { SOURCE, HERE, running, current, newer, check, pending, install, unpack };

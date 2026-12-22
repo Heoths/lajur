@@ -57,7 +57,7 @@ function shortcut(which, on) {
   const file = LINKS[which]();
   if (!on) return fs.rmSync(file, { force: true });
   const icon = path.join(__dirname, "lajur.ico");
-  const script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:LJ_LNK);$s.TargetPath=$env:SystemRoot+'\\System32\\conhost.exe';$s.Arguments=$env:LJ_ARGS;$s.IconLocation=$env:LJ_ICON;$s.Description='Router AI lokal';$s.WindowStyle=7;$s.Save();" + TAG;
+  const script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:LJ_LNK);$s.TargetPath=$env:SystemRoot+'\\System32\\conhost.exe';$s.Arguments=$env:LJ_ARGS;$s.IconLocation=$env:LJ_ICON;$s.Description='Satu alamat buat semua AI kamu';$s.WindowStyle=7;$s.Save();" + TAG;
   execFileSync("powershell.exe", ["-NoProfile", "-Command", script], { windowsHide: true, env: { ...process.env, LJ_LNK: file, LJ_ICON: icon + ",0", LJ_ARGS: `--headless "${process.execPath}" "${path.join(__dirname, "cli.js")}"${which === "autostart" ? " --no-open" : ""}` } });
   return file;
 }

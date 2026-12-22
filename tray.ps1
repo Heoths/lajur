@@ -77,7 +77,9 @@ function Open-Window {
   $f.add_FormClosed({ $script:form.Controls | ForEach-Object { $_.Dispose() }; $script:form.Dispose(); $script:form = $null; [GC]::Collect() })
   $v.Source = [Uri]$Url
   $f.Show()
-  $f.Activate()
+  # This script starts hidden, and Windows applies that to the first window it shows. Asking again makes it visible.
+  [void][Lajur.Win]::ShowWindow($f.Handle, $(if ($script:big) { 3 } else { 5 }))
+  $f.Activate(); [void][Lajur.Win]::SetForegroundWindow($f.Handle)
 }
 # Brings the open window back, or opens one. The X button closes only the window.
 function Show-Lajur {

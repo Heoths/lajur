@@ -22,7 +22,7 @@ module.exports = [
     "id": "opencode",
     "name": "OpenCode",
     "group": "Terminal",
-    "about": "Agen koding sumber terbuka",
+    "about": "Agen koding open source",
     "list": "auto",
     "docs": "https://opencode.ai/docs/providers/",
     "auto": "opencode",
@@ -39,7 +39,7 @@ module.exports = [
     "about": "Agen koding dari Anthropic",
     "list": "auto",
     "docs": "https://code.claude.com/docs/en/llm-gateway",
-    "limit": "Anthropic tidak mendukung pemakaian model selain Claude di Claude Code, jadi model lain bisa berperilaku aneh.",
+    "limit": "Claude Code dibuat buat model Claude. Model lain bisa jalan, tapi kadang tingkahnya aneh.",
     "auto": "claude",
     "run": "claude --settings \"$HOME/.claude/lajur.json\"",
     "file": "~/.claude/lajur.json",
@@ -104,7 +104,7 @@ module.exports = [
     "id": "aider",
     "name": "Aider",
     "group": "Terminal",
-    "about": "Pasangan koding yang menyimpan ke Git",
+    "about": "Teman ngoding yang langsung nyimpen ke Git",
     "list": "auto",
     "docs": "https://aider.chat/docs/llms/openai-compat.html",
     "auto": "aider",
@@ -130,7 +130,7 @@ module.exports = [
     "id": "llm",
     "name": "llm",
     "group": "Terminal",
-    "about": "Tanya model langsung dari baris perintah",
+    "about": "Tanya AI langsung dari terminal",
     "list": "auto",
     "docs": "https://llm.datasette.io/en/stable/other-models.html",
     "steps": [
@@ -148,7 +148,7 @@ module.exports = [
     "id": "vscode",
     "name": "VS Code Chat",
     "group": "Editor",
-    "about": "Chat bawaan VS Code dengan model sendiri",
+    "about": "Chat bawaan VS Code",
     "list": "manual",
     "docs": "https://code.visualstudio.com/docs/agent-customization/model-providers",
     "steps": [
@@ -198,7 +198,7 @@ module.exports = [
     "about": "Agen koding di VS Code",
     "list": "manual",
     "docs": "https://roocodeinc.github.io/Roo-Code/providers/openai-compatible",
-    "limit": "Modelnya harus bisa memanggil alat (tool calling).",
+    "limit": "Pilih model yang bisa tool calling.",
     "steps": [
       {
         "t": "Buka setelan Roo Code, lalu pada API Provider pilih OpenAI Compatible."
@@ -237,7 +237,7 @@ module.exports = [
         "code": "{KEY}"
       },
       {
-        "t": "Daftar model dari Lajur diambil sendiri. Pilih yang kamu mau, lalu klik Submit."
+        "t": "Daftar modelnya muncul sendiri. Pilih yang kamu mau, terus klik Submit."
       }
     ]
   },
@@ -258,7 +258,7 @@ module.exports = [
     "id": "zed",
     "name": "Zed",
     "group": "Editor",
-    "about": "Editor cepat dengan agen bawaan",
+    "about": "Editor ngebut yang sudah ada agennya",
     "list": "manual",
     "docs": "https://zed.dev/docs/ai/use-api-access#openai-compatible",
     "steps": [
@@ -283,10 +283,10 @@ module.exports = [
     "id": "openwebui",
     "name": "Open WebUI",
     "group": "Chat",
-    "about": "Chat di browser yang dipasang sendiri",
+    "about": "Chat di browser, jalan di laptop sendiri",
     "list": "auto",
     "docs": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider",
-    "limit": "Kalau Open WebUI berjalan di Docker, 127.0.0.1 menunjuk ke Docker sendiri. Lajur hanya menerima sambungan dari laptop ini, jadi pakai pemasangan lewat pip.",
+    "limit": "Pasang Open WebUI lewat pip, jangan Docker. Dari dalam Docker, Lajur nggak kebaca.",
     "steps": [
       {
         "t": "Buka Open WebUI, masuk ke Settings admin, Connections, klik +, lalu pilih OpenAI-Compatible (Chat Completions)."
@@ -324,7 +324,7 @@ module.exports = [
         "code": "{KEY}"
       },
       {
-        "t": "Jan mengambil daftar model dari Lajur saat disimpan."
+        "t": "Selesai. Daftar modelnya diambil sendiri dari Lajur."
       }
     ]
   },
@@ -381,13 +381,13 @@ module.exports = [
     "id": "librechat",
     "name": "LibreChat",
     "group": "Chat",
-    "about": "Chat di browser yang dipasang sendiri",
+    "about": "Chat di browser, jalan di laptop sendiri",
     "list": "auto",
     "docs": "https://www.librechat.ai/docs/quick_start/custom_endpoints",
-    "limit": "Lajur hanya menerima sambungan dari laptop ini, jadi jalankan LibreChat langsung, bukan lewat Docker.",
+    "limit": "Jalankan langsung, jangan lewat Docker. Dari dalam Docker, Lajur nggak kebaca.",
     "steps": [
       {
-        "t": "Tambahkan ke setelan LibreChat. Pilihan fetch membuat daftar model diambil dari Lajur.",
+        "t": "Tambahkan ini ke setelan LibreChat. Daftar modelnya nanti diambil dari Lajur.",
         "file": "librechat.yaml",
         "code": "endpoints:\n  custom:\n    - name: \"Lajur\"\n      apiKey: \"${LAJUR_API_KEY}\"\n      baseURL: \"{URL}\"\n      models:\n        default: [\"{MODEL}\"]\n        fetch: true"
       },
@@ -406,7 +406,7 @@ module.exports = [
     "id": "goose",
     "name": "Goose",
     "group": "Chat",
-    "about": "Agen serbaguna di desktop",
+    "about": "Agen serba bisa di desktop",
     "list": "manual",
     "docs": "https://goose-docs.ai/docs/getting-started/providers",
     "steps": [
@@ -431,7 +431,7 @@ module.exports = [
     "id": "python",
     "name": "Python",
     "group": "Kode",
-    "about": "Pustaka resmi OpenAI",
+    "about": "Paket resmi OpenAI",
     "list": "auto",
     "docs": "https://github.com/openai/openai-python",
     "steps": [
@@ -450,7 +450,7 @@ module.exports = [
     "id": "javascript",
     "name": "JavaScript",
     "group": "Kode",
-    "about": "Node.js tanpa pustaka tambahan",
+    "about": "Node.js, tanpa paket tambahan",
     "list": "auto",
     "docs": "https://nodejs.org/api/globals.html#fetch",
     "steps": [
@@ -469,7 +469,7 @@ module.exports = [
     "id": "terminal",
     "name": "Terminal",
     "group": "Kode",
-    "about": "PowerShell atau curl, tanpa memasang apa pun",
+    "about": "PowerShell atau curl, nggak perlu pasang apa-apa",
     "list": "auto",
     "docs": "https://platform.openai.com/docs/api-reference/chat",
     "steps": [
@@ -489,10 +489,10 @@ module.exports = [
     "id": "n8n",
     "name": "n8n",
     "group": "Kode",
-    "about": "Otomasi alur kerja",
+    "about": "Bikin otomatisasi",
     "list": "auto",
     "docs": "https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmchatcustomendpoint/",
-    "limit": "Harus berjalan langsung di laptop ini, bukan di Docker atau n8n Cloud.",
+    "limit": "Harus jalan langsung di laptop ini. Lewat Docker atau n8n Cloud nggak bisa.",
     "steps": [
       {
         "t": "Tambahkan node Custom Endpoint Chat Model, lalu buat kredensial Custom Model Endpoint."

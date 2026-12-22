@@ -341,12 +341,12 @@ const usd = (n) => (n == null ? "belum ada harga" : "$" + n.toLocaleString("id-I
 const secs = (ms) => (ms == null ? "" : ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " dtk");
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%";
 const maskKey = (k) => k.slice(0, 12) + "…" + k.slice(-4);
-const STRATEGY = { belajar: "Belajar dari reaksi kamu", pintar: "Pintar, lihat berat tugasnya dulu", urut: "Urut, pindah kalau gagal", cepat: "Tercepat, pilih jeda paling rendah", bagi: "Bagi rata, bergiliran" };
+const STRATEGY = { belajar: "Belajar dari reaksi kamu", pintar: "Pintar, lihat berat tugasnya dulu", urut: "Urut, pindah kalau gagal", cepat: "Tercepat, ambil yang paling gesit", bagi: "Bagi rata, bergiliran" };
 const EFFORT = { "": "Ikut aplikasi", auto: "Otomatis sesuai berat tugas", low: "Rendah", medium: "Sedang", high: "Tinggi", max: "Maksimal" };
 const STATUS = { ok: ["Berhasil", "ok"], gagal: ["Gagal", "fail"], batal: ["Dibatalkan", "dim"], putus: ["Terputus", "fail"] };
 const TABS = {
   pantau: ["Pemantauan", "Apa yang lagi jalan dan habis berapa"], riwayat: ["Riwayat", "Permintaan terakhir dan biaya tiap model"],
-  provider: ["Provider", "Layanan AI kamu dan model yang dinyalakan"], rute: ["Rute", "Satu nama untuk beberapa model"],
+  provider: ["Provider", "Layanan AI kamu dan model yang dinyalakan"], rute: ["Rute", "Satu nama, isinya beberapa model"],
   api: ["API", "Base URL dan API key buat dipasang di mana saja"], aplikasi: ["Aplikasi", "Sambungkan aplikasi AI kamu ke Lajur"],
 };
 const GROUPS = { Lihat: ["pantau", "riwayat"], Atur: ["provider", "rute"], Pakai: ["api", "aplikasi"] };
@@ -523,7 +523,7 @@ function drawPlot(series) {
   else if (days <= 30) for (let i = days - 1; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); slots.push([key(d), d.toLocaleDateString("id-ID", { day: "numeric", month: "short" })]); }
   else for (const s of series) slots.push([s.k, new Date(s.k + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit" })]);
   const got = new Map(series.map((s) => [s.k, s])), max = Math.max(...series.map((s) => s[field]), 0);
-  if (!max) return h("div", { className: "empty" }, h("p", null, metric === "biaya" ? "Belum ada biaya pada rentang ini." : "Belum ada permintaan pada rentang ini."));
+  if (!max) return h("div", { className: "empty" }, h("p", null, metric === "biaya" ? "Belum ada biaya di rentang ini." : "Belum ada permintaan di rentang ini."));
   const step = 10 ** Math.floor(Math.log10(max)), top = [1, 2, 2.5, 5, 10].map((m) => m * step).find((v) => v >= max);
   const box = h("div", { className: "plot", role: "img", "aria-label": `${METRIC[metric][0]} per ${days === 1 ? "jam" : "hari"}, tertinggi ${show(max)}` });
   const paint = () => {
@@ -557,19 +557,19 @@ function drawMonitor([u, log]) {
   const anyModel = state.providers.some((p) => p.enabled && p.models.some((m) => m.on !== false)), used = t.n > 0 || log.length > 0;
   const step = (done, title, text, label, to) => h("div", null, h("h3", null, title), h("p", { className: "dim" }, text), done ? h("span", { className: "state ok" }, "Selesai") : btn(label, to, "small"));
   board.top.replaceChildren(...(used ? [] : [h("div", { className: "panel start", style: "margin-bottom:14px" },
-    step(state.providers.length > 0, "1. Tambah provider", "Isi Base URL dan API key dari layanan AI milikmu.", "Tambah provider", () => { go("provider"); setTimeout(() => editProvider(), 200); }),
-    step(anyModel, "2. Nyalakan model", "Hanya model yang ON yang bisa dipakai aplikasi lain.", "Buka Provider", () => go("provider")),
-    step(false, "3. Sambungkan aplikasi", "Pilih aplikasinya, lalu ikuti langkahnya.", "Lihat aplikasi", () => go("aplikasi")))]));
+    step(state.providers.length > 0, "1. Tambah provider", "Tempel Base URL dan API key dari layanan AI kamu.", "Tambah provider", () => { go("provider"); setTimeout(() => editProvider(), 200); }),
+    step(anyModel, "2. Nyalakan model", "Cuma model yang ON yang bisa dipakai aplikasi lain.", "Buka Provider", () => go("provider")),
+    step(false, "3. Sambungkan aplikasi", "Sekali klik, aplikasi yang ketemu langsung nyambung.", "Lihat aplikasi", () => go("aplikasi")))]));
   board.stats.replaceChildren(
-    stat("Estimasi biaya", usd(t.cost), t.unpriced ? `${num(t.unpriced)} permintaan belum ada harganya` : against(t.cost, b?.cost), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
-    stat("Permintaan", num(t.n), against(t.n, b?.n), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
+    stat("Estimasi biaya", usd(t.cost), t.unpriced ? `${num(t.unpriced)} permintaan belum ada harganya` : against(t.cost, b?.cost), days === 1 ? "Dibanding kemarin di jam yang sama" : ""),
+    stat("Permintaan", num(t.n), against(t.n, b?.n), days === 1 ? "Dibanding kemarin di jam yang sama" : ""),
     stat("Berhasil", t.n ? pct(t.ok, t.n) : "0", !t.n ? "" : t.n === t.ok ? "semua selesai" : `${num(t.n - t.ok)} tidak selesai`),
     stat("Token", short(t.tin + t.tout), t.tin ? `${pct(t.cached, t.tin)} dari cache` : ""),
     stat("Jeda awal", t.ttft == null ? "0" : secs(t.ttft), t.ttft == null ? "" : "rata-rata"));
   board.chart.replaceChildren(h("div", { className: "bar" }, h("h2", null, `${METRIC[metric][0]} per ${days === 1 ? "jam" : "hari"}`), h("div", { className: "seg push" }, Object.entries(METRIC).map(([k, [l]]) => h("button", { type: "button", "data-k": "c" + k, "aria-pressed": String(k === metric), onclick: () => { metric = k; draw(); } }, l)))), drawPlot(u.series));
   board.feed.replaceChildren(h("div", { className: "bar", style: "min-height:36px" }, h("h2", null, "Permintaan terbaru"), log.length > 0 && btn("Semua", () => go("riwayat"), "small push")),
     log.length ? h("ul", { className: "feed" }, log.slice(0, 5).map((r) => { const bad = r.status === "gagal" || r.status === "putus", last = r.attempts.at(-1);
-      return h("li", null, h("strong", { title: r.requested }, r.requested), h("span", { className: "r" + (bad ? " fail" : "") }, bad ? STATUS[r.status][0] : r.status === "batal" ? "Dibatalkan" : secs(r.ms)), h("span", null, last?.to || r.model || ""), h("span", { className: "r" }, ago(r.ts))); })) : h("div", { className: "empty" }, h("p", null, "Permintaan dari aplikasimu muncul di sini.")));
+      return h("li", null, h("strong", { title: r.requested }, r.requested), h("span", { className: "r" + (bad ? " fail" : "") }, bad ? STATUS[r.status][0] : r.status === "batal" ? "Dibatalkan" : secs(r.ms)), h("span", null, last?.to || r.model || ""), h("span", { className: "r" }, ago(r.ts))); })) : h("div", { className: "empty" }, h("p", null, "Permintaan dari aplikasi kamu munculnya di sini.")));
   return board.all;
 }
 
@@ -584,9 +584,9 @@ function drawHistory([u, log]) {
   const when = (ts) => new Date(ts).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return [
     section(heading("Biaya per model"), u.models.length ? table([th("Model"), th("Provider"), th("Est. biaya", "num"), th("Permintaan", "num"), th("Masuk", "num"), th("Keluar", "num"), th("Jeda awal", "num")],
-      u.models.map((m) => h("tr", null, td("hop", m.model), td("", m.provider), td("num", usd(m.ok && m.unpriced === m.ok ? null : m.cost)), td("num", num(m.n)), td("num", short(m.tin)), td("num", short(m.tout)), td("num", secs(m.ttft))))) : empty("Belum ada permintaan pada rentang ini. Pilih rentang lain di atas.")),
+      u.models.map((m) => h("tr", null, td("hop", m.model), td("", m.provider), td("num", usd(m.ok && m.unpriced === m.ok ? null : m.cost)), td("num", num(m.n)), td("num", short(m.tin)), td("num", short(m.tout)), td("num", secs(m.ttft))))) : empty("Di rentang ini masih kosong. Coba pilih yang lain di atas.")),
     section(heading("Permintaan terakhir"), log.length ? table([th("Hasil"), th("Diminta"), th("Rute yang dilewati"), th("Token", "num"), th("Est. biaya", "num"), th("Lama", "num"), th("Waktu", "num")],
-      log.map((r) => { const [label, cls] = STATUS[r.status] || [r.status, ""], by = [clientName(r.client), r.note].filter(Boolean).join(", "); return h("tr", null, td(cls, label), td("hop", r.requested, by && h("div", { className: "dim" }, by)), td("", hops(r)), td("num", (r.est ? "± " : "") + short(r.tin) + " / " + short(r.tout)), td("num", r.provider ? usd(r.cost) : ""), td("num", secs(r.ms)), td("num", when(r.ts))); })) : empty("Belum ada permintaan. Nyalakan satu aplikasi, atau pakai Base URL di menu API.", btn("Buka API", () => go("api"), "main"))),
+      log.map((r) => { const [label, cls] = STATUS[r.status] || [r.status, ""], by = [clientName(r.client), r.note].filter(Boolean).join(", "); return h("tr", null, td(cls, label), td("hop", r.requested, by && h("div", { className: "dim" }, by)), td("", hops(r)), td("num", (r.est ? "± " : "") + short(r.tin) + " / " + short(r.tout)), td("num", r.provider ? usd(r.cost) : ""), td("num", secs(r.ms)), td("num", when(r.ts))); })) : empty("Masih kosong. Sambungkan satu aplikasi, atau pakai Base URL dari menu API.", btn("Buka API", () => go("api"), "main"))),
   ];
 }
 
@@ -631,7 +631,7 @@ const drawProviders = () => [state.providers.length ? h("div", { className: "pan
 // ---- Rute ----
 
 function learnBox(r) {
-  const forget = async () => { if (await ask("Lupakan pelajaran rute ini?", "Penilaian semua model di rute ini kembali ke awal, termasuk di rute lain yang memakai model yang sama.", "Lupakan", true)) { await api(`route/${encodeURIComponent(r.name)}/forget`, "POST", {}).catch(oops); refresh(); } };
+  const forget = async () => { if (await ask("Lupakan pelajaran rute ini?", "Nilai semua model di rute ini balik ke nol. Rute lain yang pakai model yang sama juga ikut.", "Lupakan", true)) { await api(`route/${encodeURIComponent(r.name)}/forget`, "POST", {}).catch(oops); refresh(); } };
   return h("div", { className: "learn" }, h("table", null, h("thead", null, h("tr", null, th("Tugas"), th("Mulai dari"), th("Cocok", "num"), th("Dikeluhkan", "num"))),
     h("tbody", null, r.learned.map((l) => h("tr", null, td("", l.level), td("hop", h("code", null, l.pick || "tidak ada model ON")), td("num", num(l.good)), td("num", num(l.bad)))))),
     r.learned.some((l) => l.good + l.bad) && btn("Lupakan", forget, "small"));
@@ -640,15 +640,15 @@ const drawRoutes = () => [
   state.routes.length ? h("div", { className: "routes" }, state.routes.map((r) => h("div", { className: "panel route" },
     h("div", { className: "line" }, h("div", { className: "who" }, h("h2", null, r.name), h("p", { className: "dim" }, STRATEGY[r.strategy])), btn("Ubah", () => editRoute(r), "small")),
     h("ol", { className: "stops" }, r.targets.map((t) => h("li", { title: t }, tile(state.providers.find((p) => t.startsWith(p.prefix + "/"))?.name || t, true), h("code", null, t)))),
-    h("p", { className: "dim" }, `Penalaran: ${EFFORT[r.effort || ""].toLowerCase()}`), r.learned && learnBox(r)))) : empty("Belum ada rute. Isi model terkuat di atas dan model ringan di bawah, lalu pilih cara Belajar.", add("Tambah rute", () => editRoute())),
-  h("p", { className: "dim", style: "max-width:75ch;margin-top:18px" }, "Kalau satu tujuan gagal, permintaan pindah sendiri ke tujuan berikutnya. Rute bernama * menangkap semua nama yang tidak dikenal."),
+    h("p", { className: "dim" }, `Penalaran: ${EFFORT[r.effort || ""].toLowerCase()}`), r.learned && learnBox(r)))) : empty("Belum ada rute. Taruh model paling kuat di atas, yang ringan di bawah, terus pilih Belajar.", add("Tambah rute", () => editRoute())),
+  h("p", { className: "dim", style: "max-width:75ch;margin-top:18px" }, "Kalau satu model gagal, langsung lanjut ke model berikutnya. Bikin rute bernama * kalau mau nampung semua nama model yang nggak dikenal."),
 ];
 
 // ---- API ----
 
 function keyRow(c) {
   const use = keyUse.find((x) => x.id === c.id), builtin = !c.id;
-  const rotate = async () => { if (await ask("Ganti API key bawaan?", "Aplikasi yang ON ikut diperbarui. Program lain yang memakai key ini harus kamu isi ulang.", "Ganti")) { await api("key", "POST", {}).catch(oops); refresh(); } };
+  const rotate = async () => { if (await ask("Ganti API key bawaan?", "Aplikasi yang ON ikut diganti sendiri. Program lain yang pakai key ini perlu kamu isi ulang.", "Ganti")) { await api("key", "POST", {}).catch(oops); refresh(); } };
   return h("div", { className: "item" + (c.on ? "" : " off") }, h("div", { className: "line" },
     h("div", { className: "who" }, h("h3", null, c.name), h("code", { className: "dim" }, maskKey(c.key))),
     h("div", { className: "who" }, h("div", null, builtin ? "Dipakai menu Aplikasi" : c.models.length ? `Hanya ${c.models.length} model` : "Semua model ON"), h("div", { className: "dim" }, use ? `${num(use.n)} permintaan, ${usd(use.cost)} dalam 30 hari` : "Belum dipakai 30 hari ini")),
@@ -660,18 +660,18 @@ function drawApi() {
   const row = (label, text) => h("div", { className: "field" }, h("span", { className: "dim" }, label), h("code", null, text), btn("Salin", copy(text), "small"));
   const d = pickDemo();
   return [
-    section(heading("Base URL"), h("div", { className: "panel pad" }, row("OpenAI", url + "/v1"), row("Anthropic", url)), h("p", { className: "dim", style: "margin-top:10px" }, "Isi Base URL dan API key di program lain. Hanya bisa dibuka dari laptop ini.")),
+    section(heading("Base URL"), h("div", { className: "panel pad" }, row("OpenAI", url + "/v1"), row("Anthropic", url)), h("p", { className: "dim", style: "margin-top:10px" }, "Tempel ini di program lain. Cuma bisa dipakai dari laptop ini.")),
     section(heading("API key", h("span", { className: "push" }), add("Buat API key", () => editKey())), h("div", { className: "panel keys" }, keys.map(keyRow))),
     section(heading("Coba sekarang", btn(`Cara pakai di ${guides.length} aplikasi`, () => go("aplikasi"), "small push")), h("div", { className: "panel pad two" }, ...demoFields(d), d.model && testBox(d))),
-    state.names.length > 0 && section(heading("Model yang bisa dipanggil", h("span", { className: "dim" }, "Program yang bisa membaca daftar model akan menampilkan nama-nama ini.")), h("div", { className: "panel" }, state.names.map((n) => h("div", { className: "item line", style: "padding-block:8px" }, h("code", { className: "who" }, n), state.routes.some((r) => r.name === n) && h("span", { className: "dim" }, "rute"), btn("Salin", copy(n), "small"))))),
-    section(h("div", { className: "panel pad line" }, h("div", { className: "who" }, h("h3", null, "Hemat token"), h("p", { className: "dim" }, "Melipat baris yang berulang pada keluaran alat sebelum dikirim.")), toggle(state.saver, "Hemat token", (on) => api("saver", "POST", { on })))),
+    state.names.length > 0 && section(heading("Model yang bisa dipanggil", h("span", { className: "dim" }, "Nama-nama ini yang nanti muncul di aplikasi lain.")), h("div", { className: "panel" }, state.names.map((n) => h("div", { className: "item line", style: "padding-block:8px" }, h("code", { className: "who" }, n), state.routes.some((r) => r.name === n) && h("span", { className: "dim" }, "rute"), btn("Salin", copy(n), "small"))))),
+    section(h("div", { className: "panel pad line" }, h("div", { className: "who" }, h("h3", null, "Hemat token"), h("p", { className: "dim" }, "Baris yang sama berulang-ulang diringkas dulu sebelum dikirim.")), toggle(state.saver, "Hemat token", (on) => api("saver", "POST", { on })))),
   ].filter(Boolean);
 }
 function editKey(c) {
   const name = h("input", { value: c?.name || "", required: true, maxLength: 60, placeholder: "Nama program yang memakainya" }), picked = new Set(c?.models || []);
   const names = [...new Set([...state.names, ...picked])];
   openForm(c ? "Ubah " + c.name : "Buat API key", [h("label", null, "Nama", name),
-    h("div", null, h("span", { className: "dim" }, "Batasi ke model tertentu. Kosongkan kalau boleh semua."),
+    h("div", null, h("span", { className: "dim" }, "Mau dibatasi ke model tertentu? Kosongkan kalau boleh semua."),
       names.length ? h("div", { className: "checks" }, names.map((n) => h("label", { className: "row" }, h("input", { type: "checkbox", checked: picked.has(n), onchange: (e) => (e.target.checked ? picked.add(n) : picked.delete(n)) }), h("code", null, n)))) : h("p", { className: "dim" }, "Belum ada model yang ON."))],
     async () => { const made = await api("client", "POST", { id: c?.id, name: name.value, models: [...picked] }); demo.key = made.id; return c ? null : () => showKey(made); },
     c && (() => api("client/" + c.id, "DELETE")), c ? "Simpan" : "Buat");
@@ -697,7 +697,7 @@ function drawTools() {
   if (g) return drawGuide(g);
   const grid = h("div", { className: "apps" }), fill = () => {
     const q = hunt.trim().toLowerCase(), list = guides.filter((x) => (filter === "Semua" || x.group === filter) && (!q || (x.name + " " + x.about).toLowerCase().includes(q)));
-    grid.replaceChildren(...(list.length ? list.map(appCard) : [h("p", { className: "dim" }, "Tidak ada yang cocok. Program apa pun yang menerima Base URL OpenAI bisa memakai alamat di menu API.")]));
+    grid.replaceChildren(...(list.length ? list.map(appCard) : [h("p", { className: "dim" }, "Nggak ketemu. Tenang, program apa pun yang punya kolom Base URL bisa pakai alamat di menu API.")]));
   };
   fill();
   const here = tools.filter((a) => a.installed), off = here.filter((a) => !a.on);
@@ -719,7 +719,7 @@ function demoFields(d) {
   return [choose("API key", "key", d.keys.map((k) => [k.id, k.name]), d.key.id), d.model ? choose("Model", "model", d.names.map((n) => [n, n]), d.model) : h("div", null, h("p", { className: "warn", style: "font-size:13px;margin-bottom:8px" }, "Belum ada model yang ON."), btn("Buka Provider", () => go("provider"), "small"))];
 }
 function testBox(d) {
-  const out = h("p", { role: "status", className: "dim" }, "Mengirim satu pesan pendek sungguhan.");
+  const out = h("p", { role: "status", className: "dim" }, "Ini ngirim satu pesan pendek beneran.");
   const test = async (e) => {
     const b = e.currentTarget, t0 = performance.now(); b.disabled = true; out.className = "dim"; out.textContent = "Menunggu jawaban…";
     try {
@@ -758,7 +758,7 @@ function drawGuide(g) {
   return [h("div", { className: "guide" },
     h("div", null, both && h("div", { className: "bar", style: "margin-bottom:10px" }, both), h("div", { className: "panel pad" }, h("ol", { className: "steps" }, steps.map((x) => h("li", null, ...x))))),
     h("div", { className: "panel pad" }, g.where && h("div", null, h("h2", null, "Jalan di"), h("p", { className: "dim" }, g.where)), h("h2", null, "Coba pilihan ini"), d.model && testBox(d),
-      h("p", { className: "dim" }, g.list === "auto" ? "Semua model yang ON di Lajur ikut muncul di sana." : "Nama modelnya diisi satu per satu di sana."), g.limit && h("p", { className: "warn", style: "font-size:13px" }, g.limit),
+      h("p", { className: "dim" }, g.list === "auto" ? "Semua model yang ON ikut muncul di sana." : "Nama modelnya perlu kamu isi sendiri di sana."), g.limit && h("p", { className: "warn", style: "font-size:13px" }, g.limit),
       h("a", { href: g.docs, target: "_blank", rel: "noopener", className: "dim" }, `Dokumentasi ${g.name}`)))];
 }
 
@@ -773,7 +773,7 @@ function openFinder() {
   const ul = h("ul", { role: "listbox", id: "cmdlist" }), box = h("input", { type: "text", placeholder: "Cari halaman, model, atau aplikasi", "aria-label": "Cari", role: "combobox", "aria-controls": "cmdlist", "aria-expanded": "true" });
   const run = (x) => { $("cmd").close(); x?.[3](); };
   const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === now))); ul.children[now]?.scrollIntoView({ block: "nearest" }); };
-  const fill = () => { const q = box.value.trim().toLowerCase(); list = all.filter((x) => (x[1] + " " + x[2]).toLowerCase().includes(q)).slice(0, 40); now = 0; ul.replaceChildren(...(list.length ? list.map((x) => h("li", { role: "option", onclick: () => run(x) }, icon(x[0]), x[1], h("span", { className: "dim" }, x[2]))) : [h("li", null, "Tidak ada yang cocok")])); mark(); };
+  const fill = () => { const q = box.value.trim().toLowerCase(); list = all.filter((x) => (x[1] + " " + x[2]).toLowerCase().includes(q)).slice(0, 40); now = 0; ul.replaceChildren(...(list.length ? list.map((x) => h("li", { role: "option", onclick: () => run(x) }, icon(x[0]), x[1], h("span", { className: "dim" }, x[2]))) : [h("li", null, "Nggak ketemu")])); mark(); };
   box.oninput = fill;
   box.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); now = (now + (e.key === "ArrowDown" ? 1 : -1) + list.length) % (list.length || 1); mark(); } else if (e.key === "Enter") { e.preventDefault(); run(list[now]); } };
   $("cmd").replaceChildren(box, ul); fill(); $("cmd").showModal(); box.focus();
@@ -816,7 +816,7 @@ function openForm(title, fields, onsave, ondelete, label = "Simpan") {
   const run = async (fn) => { const b = $("dlg").querySelector("[type=submit]"); msg.textContent = ""; b.disabled = true; b.textContent = "Sebentar…"; try { const after = await fn(); $("dlg").close(); await refresh(); if (typeof after === "function") after(); } catch (e) { msg.textContent = e.message; b.disabled = false; b.textContent = label; } };
   $("dlg").replaceChildren(h("form", { onsubmit: (e) => { e.preventDefault(); run(onsave); } }, h("h1", null, title), fields, msg,
     h("div", { className: "bar" }, h("button", { type: "submit", className: "main" }, label), btn("Batal", () => $("dlg").close()),
-      ondelete && btn("Hapus", async () => { if (await ask(title.replace(/^Ubah/, "Hapus") + "?", "Tidak bisa dikembalikan. Riwayat biayanya tetap ada.", "Hapus", true)) run(ondelete); }, "bad push"))));
+      ondelete && btn("Hapus", async () => { if (await ask(title.replace(/^Ubah/, "Hapus") + "?", "Kalau sudah dihapus nggak bisa balik. Riwayat biayanya tetap ada.", "Hapus", true)) run(ondelete); }, "bad push"))));
   $("dlg").showModal();
 }
 function modelRow(m = {}) {
@@ -851,7 +851,7 @@ function editRoute(r) {
   const targets = h("textarea", { rows: 5, spellcheck: false, value: r?.targets.join("\n") || "" });
   const known = state.providers.flatMap((p) => p.models.map((m) => `${p.prefix}/${m.id}`));
   const pick = h("select", { onchange: () => { if (pick.value) { targets.value = (targets.value.trim() + "\n" + pick.value).trim(); pick.value = ""; } } }, h("option", { value: "" }, "Pilih untuk menambahkan"), known.map((k) => h("option", { value: k }, k)));
-  const about = h("p", { className: "dim" }), tell = () => { about.textContent = strategy.value === "belajar" ? "Pesanmu berikutnya jadi nilai untuk jawaban sebelumnya. Keluhan seperti “masih salah” menaikkan percakapan itu ke model yang lebih kuat. 1 dari 12 percakapan mencoba model yang lebih ringan. Isi pesan tidak disimpan." : ""; };
+  const about = h("p", { className: "dim" }), tell = () => { about.textContent = strategy.value === "belajar" ? "Kalau kamu ngetik “masih salah”, percakapan itu naik ke model yang lebih kuat. Sesekali, 1 dari 12 percakapan, Lajur nyoba model yang lebih ringan. Isi chat kamu nggak disimpan." : ""; };
   strategy.onchange = tell; tell();
   openForm(r ? "Ubah " + r.name : "Tambah rute", [h("label", null, "Nama", name),
     h("div", { className: "two" }, h("label", null, "Cara memilih", strategy), h("label", null, "Penalaran (reasoning)", effort)), about,

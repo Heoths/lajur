@@ -10,6 +10,7 @@ Update pertama setelah rilis. Intinya, sekarang lebih banyak yang dikerjain send
 - Update bisa langsung dari dalam aplikasi. Nggak perlu balik ke GitHub lagi.
 - Tiap aplikasi sekarang ada keterangannya, bisa di CLI aja atau di aplikasi desktopnya juga.
 - Provider yang modelnya banyak sekarang ada pencarian, plus tombol nyalakan dan matikan semua.
+- Jendela Lajur sekarang pasti muncul waktu pertama dibuka. Sebelumnya bisa ngumpet sampai kamu klik ikonnya.
 - Bahasa di README dan aplikasinya dibikin lebih santai.
 
 ## 3.0.1
