@@ -8,6 +8,8 @@ const R = require("./responses");
 const S = require("./smart");
 const L = require("./learn");
 const apps = require("./apps");
+const Scan = require("./scan");
+const U = require("./update");
 const { config } = store;
 
 const UI = path.join(__dirname, "ui.html");
@@ -360,20 +362,31 @@ function price(v) {
 function saveProvider(b) {
   const old = b.id && config.providers.find((p) => p.id === b.id);
   if (b.id && !old) throw bad("Provider tidak ditemukan");
-  const name = String(b.name || "").trim(), prefix = String(b.prefix || "").trim();
-  if (!name) throw bad("Nama wajib diisi");
+  // Only the address is needed. The rest is worked out from it unless it was filled in.
+  let url = String(b.baseUrl || "").trim(); if (!url) throw bad("Isi Base URL-nya dulu");
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(url)) url = (Scan.LOCAL.test(url) ? "http://" : "https://") + url;
+  try { url = new URL(url); } catch { throw bad("Base URL tidak valid"); }
+  if (!/^https?:$/.test(url.protocol)) throw bad("Base URL harus diawali http atau https");
+  const name = String(b.name || "").trim() || old?.name || Scan.nameFrom(url.host);
+  const prefix = String(b.prefix || "").trim() || old?.prefix || Scan.prefixFrom(name, config.providers.map((p) => p.prefix));
   if (!/^[\w.-]+$/.test(prefix)) throw bad("Prefix hanya boleh huruf, angka, titik, strip, dan garis bawah");
   if (config.providers.some((p) => p !== old && p.prefix.toLowerCase() === prefix.toLowerCase())) throw bad("Prefix sudah dipakai provider lain");
-  let url; try { url = new URL(String(b.baseUrl).trim()); } catch { throw bad("Base URL tidak valid"); }
-  if (!/^https?:$/.test(url.protocol)) throw bad("Base URL harus diawali http atau https");
+  const type = ["openai", "anthropic"].includes(b.type) ? b.type : old?.type || (/anthropic/.test(url.host + url.pathname) ? "anthropic" : "openai");
   const removed = new Set(b.removeKeys || []);
   const added = String(b.addKeys || "").split(/\s+/).filter(Boolean);
   const p = {
-    id: old?.id || crypto.randomUUID(), name, prefix, type: b.type === "anthropic" ? "anthropic" : "openai", baseUrl: url.href.replace(/\/+$/, ""),
+    id: old?.id || crypto.randomUUID(), name, prefix, type, baseUrl: url.href.replace(/\/+$/, ""),
     keys: [...new Set([...(old?.keys || []).filter((_, i) => !removed.has(i)), ...added])],
     enabled: b.enabled !== false, timeout: Number(b.timeout) > 0 ? Number(b.timeout) : null, headers: old?.headers || {},
-    models: (b.models || []).filter((m) => m.id?.trim()).map((m) => ({ id: m.id.trim(), in: price(m.in), out: price(m.out), cached: price(m.cached), on: (m.on ?? old?.models.find((x) => x.id === m.id.trim())?.on) !== false })),
+    models: (b.models || []).filter((m) => m.id?.trim()).map((m) => {
+      const was = old?.models.find((x) => x.id === m.id.trim()), now = { id: m.id.trim(), in: price(m.in), out: price(m.out), cached: price(m.cached), on: (m.on ?? was?.on) !== false };
+      if (was?.src && ["in", "out", "cached"].every((k) => (was[k] ?? null) === now[k])) now.src = was.src; // still the automatic price
+      return now;
+    }),
   };
+  if (old?.scanned) p.scanned = old.scanned;
+  // Models removed by hand stay away at the next scan.
+  p.skip = [...new Set([...(old?.skip || []), ...(old?.models || []).map((m) => m.id)])].filter((id) => !p.models.some((m) => m.id === id));
   if (old) config.providers[config.providers.indexOf(old)] = p; else config.providers.push(p);
   for (const k of cooldowns.keys()) if (k.startsWith(p.id + "|")) cooldowns.delete(k);
   store.save();
@@ -422,33 +435,33 @@ async function testProvider(p, model) {
     return { ok: !failed, status: r.status, ms: Date.now() - t0, model: m, error: failed ? errorText(raw) : undefined };
   } catch (e) { return { ok: false, status: 0, ms: Date.now() - t0, model: m, error: e.cause?.code || e.message }; }
 }
-async function listModels(p) {
-  const fail = (m) => Object.assign(new Error(m), { status: 502 });
-  let raw, r, j;
-  try { r = await fetch(endpoint(p, "models"), { headers: headersFor(p, p.keys[0]), signal: AbortSignal.timeout(20000) }); raw = await r.text(); }
-  catch (e) { throw fail(e.cause?.code || e.message); }
-  if (!r.ok) throw fail(`${r.status}: ${errorText(raw)}`);
-  try { j = JSON.parse(raw); } catch { throw fail("Daftar model bukan JSON"); }
-  return (j.data || j.models || []).map((m) => m.id || m.name).filter(Boolean).sort();
+const tools = { endpoint, headersFor };
+// Once a day: new models, new prices, and a look for a newer Lajur.
+let looked = 0;
+async function housekeeping() {
+  if (Date.now() - looked < 864e5) return;
+  looked = Date.now();
+  await U.check().catch(() => { looked = Date.now() - 20 * 36e5; }); // offline: try again in a few hours
+  await Scan.daily(tools, apps.sync).catch((e) => console.error(e.message));
 }
 
 async function dashboard(req, res, url) {
   const [, , what, id, action] = url.pathname.split("/").map(decodeURIComponent);
   const find = () => { const p = config.providers.find((x) => x.id === id); if (!p) throw bad("Provider tidak ditemukan"); return p; };
   switch (`${req.method} ${what}${action ? "/" + action : ""}`) {
-    case "GET state": return json(res, 200, { app: "lajur", key: config.key, port: config.port, saver: !!config.saver, providers: config.providers.map(publicProvider), routes: config.routes.map(publicRoute), clients: config.clients, names: store.modelNames() });
+    case "GET state": return json(res, 200, { app: "lajur", version: U.current(), update: U.pending(), key: config.key, port: config.port, saver: !!config.saver, providers: config.providers.map(publicProvider), routes: config.routes.map(publicRoute), clients: config.clients, names: store.modelNames() });
     case "GET live":
       res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store" });
       res.write(JSON.stringify({ active: [...active.values()] }) + "\n");
       watchers.add(res);
       return res.on("close", () => watchers.delete(res));
     case "GET apps": return json(res, 200, apps.list());
-    case "POST apps": { const b = await readJson(req); apps.toggle(id, !!b.on, b.model, b.client); return json(res, 200, apps.list()); }
+    case "POST apps": { const b = await readJson(req); if (!id) return json(res, 200, { ...apps.connectAll(b.client, b.model), list: apps.list() }); apps.toggle(id, !!b.on, b.model, b.client); return json(res, 200, apps.list()); }
     case "POST provider/switch": { const p = find(); p.enabled = !!(await readJson(req)).on; store.save(); apps.sync(); return json(res, 200, publicProvider(p)); }
     case "POST provider/model": {
-      const b = await readJson(req), m = find().models.find((x) => x.id === b.model);
-      if (!m) throw bad("Model tidak ditemukan");
-      m.on = !!b.on; store.save(); apps.sync(); return json(res, 200, {});
+      const b = await readJson(req), list = find().models, picked = b.all ? list : list.filter((x) => x.id === b.model);
+      if (!picked.length) throw bad("Model tidak ditemukan");
+      for (const m of picked) m.on = !!b.on; store.save(); apps.sync(); return json(res, 200, {});
     }
     case "POST client": { const c = saveClient(await readJson(req)); apps.sync(); return json(res, 200, c); }
     case "POST client/switch": { const c = config.clients.find((x) => x.id === id); if (!c) throw bad("API key tidak ditemukan"); c.on = !!(await readJson(req)).on; store.save(); apps.sync(); return json(res, 200, c); }
@@ -463,10 +476,18 @@ async function dashboard(req, res, url) {
     }
     case "GET guides": return json(res, 200, require("./guides"));
     case "GET log": return json(res, 200, store.recent(60));
-    case "POST provider": { const p = saveProvider(await readJson(req)); apps.sync(); return json(res, 200, p); }
+    case "POST provider": {
+      const b = await readJson(req), p = saveProvider(b); let scan;
+      if (!b.id && !p.models.length) try { scan = await Scan.scan(p.id, tools); } catch (e) { scan = { error: e.message }; } else await Scan.prices(p.id);
+      apps.sync();
+      return json(res, 200, { ...publicProvider(config.providers.find((x) => x.id === p.id) || p), scan });
+    }
+    case "POST provider/scan": { const r = await Scan.scan(find().id, tools, true); apps.sync(); return json(res, 200, r); }
+    case "GET update": await U.check(); return json(res, 200, { version: U.current(), update: U.pending() });
+    case "POST update": { const r = await U.install(); json(res, 200, { version: r?.version || U.current(), changed: !!r }); if (r) server.emit("lajur-restart"); return; }
     case "DELETE provider": config.providers.splice(config.providers.indexOf(find()), 1); store.save(); apps.sync(); return json(res, 200, {});
     case "POST provider/test": return json(res, 200, await testProvider(find(), (await readJson(req)).model));
-    case "GET provider/models": return json(res, 200, await listModels(find()));
+    case "GET provider/models": { const p = find(); return json(res, 200, (await Scan.readList(endpoint(p, "models"), headersFor(p, p.keys[0]))).map((m) => m.id)); }
     case "POST route": { const r = saveRoute(await readJson(req)); apps.sync(); return json(res, 200, r); }
     case "DELETE route": { const i = config.routes.findIndex((r) => r.name === id); if (i >= 0) config.routes.splice(i, 1); store.save(); apps.sync(); return json(res, 200, {}); }
     case "POST saver": config.saver = !!(await readJson(req)).on; store.save(); return json(res, 200, { saver: config.saver });
@@ -537,4 +558,4 @@ const server = http.createServer(async (req, res) => {
 server.requestTimeout = 0;
 
 const start = (port = config.port) => new Promise((ok, no) => server.once("error", no).listen(port, "127.0.0.1", () => ok(server.address().port)));
-module.exports = { server, cooldowns, learned, squeeze, start };
+module.exports = { server, cooldowns, learned, squeeze, start, housekeeping };

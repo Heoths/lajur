@@ -49,6 +49,10 @@ function cost(provider, model, tin, tout, cached) {
   return ((tin - cached) * m.in + cached * (m.cached ?? m.in) + tout * m.out) / 1e6;
 }
 
+// When a price becomes known later, requests that had none are counted after all.
+const qPrice = db.prepare("UPDATE usage SET cost=((tin-cached)*?+cached*?+tout*?)/1e6 WHERE cost IS NULL AND status='ok' AND provider=? AND model=?");
+const reprice = (provider, m) => qPrice.run(m.in, m.cached ?? m.in, m.out, provider, m.id);
+
 const SUMS = `count(*) n, coalesce(sum(status='ok'),0) ok, coalesce(sum(tin),0) tin, coalesce(sum(tout),0) tout,
   coalesce(sum(cached),0) cached, coalesce(sum(cost),0) cost, coalesce(sum(status='ok' AND cost IS NULL),0) unpriced,
   avg(CASE WHEN status='ok' THEN ttft END) ttft`;
@@ -65,4 +69,4 @@ const qHours = qSeries("%Y-%m-%d %H"), qDays = qSeries("%Y-%m-%d");
 const usage = (since, days) => ({ total: qTotal.get(since, Date.now() + 1), before: days > 30 ? null : qTotal.get(since - days * 864e5, Date.now() - days * 864e5), models: qModels.all(since), flows: qFlows.all(since), clients: qClients.all(since), series: (days === 1 ? qHours : qDays).all(since) });
 const recent = (n) => qRecent.all(n).map((r) => ({ ...r, attempts: JSON.parse(r.attempts) }));
 
-module.exports = { DIR, db, config, save, newKey, modelNames, record, cost, usage, recent };
+module.exports = { DIR, db, config, save, newKey, modelNames, record, cost, reprice, usage, recent };

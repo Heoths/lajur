@@ -47,6 +47,13 @@ nav button[aria-current=page] { background: var(--card); border-color: var(--lin
 .foot { margin-top: auto; display: grid; gap: 10px; }
 .run { display: grid; gap: 1px; padding: 0 10px; font-size: 13px; color: var(--dim); }
 .run b { font-weight: 600; color: var(--good); }
+#ver button { width: 100%; }
+#ver .quiet { display: block; min-height: 28px; padding: 0 10px; text-align: left; border-color: transparent; background: none; color: var(--dim); font-size: 13px; }
+#ver .quiet:hover { color: var(--ink); text-decoration: underline; }
+.notes { max-height: 46vh; overflow: auto; display: grid; gap: 8px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.sub > .tools { padding-block: 10px; }
+.sub > .tools input { max-width: 240px; }
 .run.down b { color: var(--bad); }
 .foot .bar { flex-wrap: nowrap; }
 .foot button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 10px; font-size: 13px; }
@@ -290,7 +297,7 @@ form { display: grid; gap: 16px; }
   <div class="logo"><span class="mark" id="mark"></span>Lajur</div>
   <button type="button" id="find"></button>
   <nav id="tabs" aria-label="Menu"></nav>
-  <div class="foot"><p class="run" id="run" role="status"></p><div class="bar"><button type="button" id="base">Salin Base URL</button><button type="button" id="theme"></button></div></div>
+  <div class="foot"><div id="ver"></div><p class="run" id="run" role="status"></p><div class="bar"><button type="button" id="base">Salin Base URL</button><button type="button" id="theme"></button></div></div>
 </aside>
 <main><div class="head" id="head"></div><div id="page"></div></main>
 <dialog id="dlg"></dialog>
@@ -330,17 +337,17 @@ async function api(path, method = "GET", body) {
 }
 const num = (n) => (n || 0).toLocaleString("id-ID");
 const short = (n) => (n >= 1e6 ? (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt" : n >= 1e4 ? Math.round(n / 1e3).toLocaleString("id-ID") + " rb" : num(n));
-const usd = (n) => (n == null ? "tanpa harga" : "$" + n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: n && n < 1 ? 4 : 2 }));
+const usd = (n) => (n == null ? "belum ada harga" : "$" + n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: n && n < 1 ? 4 : 2 }));
 const secs = (ms) => (ms == null ? "" : ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " dtk");
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%";
 const maskKey = (k) => k.slice(0, 12) + "…" + k.slice(-4);
-const STRATEGY = { belajar: "Belajar, menyesuaikan dari reaksimu", pintar: "Pintar, pilih model sesuai berat tugas", urut: "Urut, pindah kalau gagal", cepat: "Tercepat, pilih jeda paling rendah", bagi: "Bagi rata, bergiliran" };
+const STRATEGY = { belajar: "Belajar dari reaksi kamu", pintar: "Pintar, lihat berat tugasnya dulu", urut: "Urut, pindah kalau gagal", cepat: "Tercepat, pilih jeda paling rendah", bagi: "Bagi rata, bergiliran" };
 const EFFORT = { "": "Ikut aplikasi", auto: "Otomatis sesuai berat tugas", low: "Rendah", medium: "Sedang", high: "Tinggi", max: "Maksimal" };
 const STATUS = { ok: ["Berhasil", "ok"], gagal: ["Gagal", "fail"], batal: ["Dibatalkan", "dim"], putus: ["Terputus", "fail"] };
 const TABS = {
-  pantau: ["Pemantauan", "Jalur dan biaya permintaanmu"], riwayat: ["Riwayat", "Permintaan terakhir dan biaya per model"],
-  provider: ["Provider", "Layanan AI dan model yang kamu nyalakan"], rute: ["Rute", "Satu nama untuk beberapa model"],
-  api: ["API", "Base URL dan API key untuk dipakai di program apa pun"], aplikasi: ["Aplikasi", "Cara memakai Lajur di program lain"],
+  pantau: ["Pemantauan", "Apa yang lagi jalan dan habis berapa"], riwayat: ["Riwayat", "Permintaan terakhir dan biaya tiap model"],
+  provider: ["Provider", "Layanan AI kamu dan model yang dinyalakan"], rute: ["Rute", "Satu nama untuk beberapa model"],
+  api: ["API", "Base URL dan API key buat dipasang di mana saja"], aplikasi: ["Aplikasi", "Sambungkan aplikasi AI kamu ke Lajur"],
 };
 const GROUPS = { Lihat: ["pantau", "riwayat"], Atur: ["provider", "rute"], Pakai: ["api", "aplikasi"] };
 const RANGE = [[1, "Hari ini"], [7, "7 hari"], [30, "30 hari"], [3650, "Semua"]];
@@ -554,7 +561,7 @@ function drawMonitor([u, log]) {
     step(anyModel, "2. Nyalakan model", "Hanya model yang ON yang bisa dipakai aplikasi lain.", "Buka Provider", () => go("provider")),
     step(false, "3. Sambungkan aplikasi", "Pilih aplikasinya, lalu ikuti langkahnya.", "Lihat aplikasi", () => go("aplikasi")))]));
   board.stats.replaceChildren(
-    stat("Estimasi biaya", usd(t.cost), t.unpriced ? `${num(t.unpriced)} permintaan tanpa harga` : against(t.cost, b?.cost), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
+    stat("Estimasi biaya", usd(t.cost), t.unpriced ? `${num(t.unpriced)} permintaan belum ada harganya` : against(t.cost, b?.cost), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
     stat("Permintaan", num(t.n), against(t.n, b?.n), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
     stat("Berhasil", t.n ? pct(t.ok, t.n) : "0", !t.n ? "" : t.n === t.ok ? "semua selesai" : `${num(t.n - t.ok)} tidak selesai`),
     stat("Token", short(t.tin + t.tout), t.tin ? `${pct(t.cached, t.tin)} dari cache` : ""),
@@ -595,7 +602,14 @@ function providerRow(p) {
     catch (x) { say("err", x.message); }
     b.disabled = false;
   };
-  const price = (m) => (m.in == null || m.out == null ? "tanpa harga" : `${usd(m.in)} masuk, ${usd(m.out)} keluar`);
+  const price = (m) => (m.in == null || m.out == null ? "harga belum ketemu" : m.in + m.out === 0 ? "gratis" : `${m.src === "umum" ? "kira-kira " : ""}${usd(m.in)} masuk, ${usd(m.out)} keluar`);
+  const said = scanned.get(p.id); if (said) say(...said);
+  const scan = async (e) => { const b = e.currentTarget; b.disabled = true; say("dim", "Memindai…"); try { tellScan(p.id, await api(`provider/${p.id}/scan`, "POST", {})); } catch (x) { tellScan(p.id, { error: x.message }); } refresh(); };
+  const all = (on) => () => api(`provider/${p.id}/model`, "POST", { all: true, on }).then(refresh).catch(oops);
+  const rows = p.models.map((m) => h("div", { hidden: !m.id.toLowerCase().includes(hunts.get(p.id) || "") }, h("code", null, `${p.prefix}/${m.id}`), h("span", { className: "dim", title: m.src === "umum" ? "Dari daftar harga publik. Tagihan aslinya bisa beda." : null }, price(m)),
+    toggle(m.on !== false, `Pakai model ${p.prefix}/${m.id}`, (v) => api(`provider/${p.id}/model`, "POST", { model: m.id, on: v }))));
+  const bar = h("div", { className: "tools" }, p.models.length > 8 && h("input", { type: "search", placeholder: "Cari model", "aria-label": "Cari model " + p.name, "data-k": "h" + p.id, value: hunts.get(p.id) || "", oninput: (e) => { const q = e.target.value.trim().toLowerCase(); hunts.set(p.id, q); p.models.forEach((m, i) => { rows[i].hidden = !m.id.toLowerCase().includes(q); }); } }),
+    h("div", { className: "bar" }, btn("Pindai ulang", scan, "small"), p.models.length > 1 && btn("Nyalakan semua", all(true), "small"), p.models.length > 1 && btn("Matikan semua", all(false), "small")));
   return h("div", { className: "item" + (p.enabled ? "" : " off") },
     h("div", { className: "line" }, tile(p.name),
       h("div", { className: "who" }, h("h3", { title: p.name }, p.name), h("code", { className: "dim" }, new URL(p.baseUrl).host)),
@@ -604,10 +618,15 @@ function providerRow(p) {
       toggle(p.enabled, `Pakai ${p.name}`, (v) => api(`provider/${p.id}/switch`, "POST", { on: v }))),
     out,
     rest && h("p", { className: "warn note" }, "Baru saja gagal: " + p.resting.map((r) => (r.model === "*" ? "satu API key" : r.model)).join(", ")),
-    shown && h("div", { className: "sub" }, p.models.length ? p.models.map((m) => h("div", null, h("code", null, `${p.prefix}/${m.id}`), h("span", { className: "dim" }, price(m)),
-      toggle(m.on !== false, `Pakai model ${p.prefix}/${m.id}`, (v) => api(`provider/${p.id}/model`, "POST", { model: m.id, on: v })))) : h("div", null, h("span", { className: "dim" }, "Belum ada model. Tambahkan lewat tombol Ubah."))));
+    shown && h("div", { className: "sub" }, bar, p.models.length ? rows : h("div", null, h("span", { className: "dim" }, "Belum ada model. Coba Pindai ulang, atau isi sendiri lewat tombol Ubah."))));
 }
-const drawProviders = () => [state.providers.length ? h("div", { className: "panel" }, state.providers.map(providerRow)) : empty("Belum ada provider. Siapkan Base URL dan API key dari layanan AI yang kamu pakai.", add("Tambah provider", () => editProvider()))];
+// What the last scan found, shown under that provider until the next one.
+const scanned = new Map(), hunts = new Map();
+function tellScan(id, r) {
+  scanned.set(id, r.error ? ["err", `Modelnya belum kebaca. ${r.error}`] : ["ok", `${r.added ? `Ketemu ${num(r.added)} model baru.` : "Nggak ada model baru."} ${num(r.on)} dari ${num(r.total)} ON, ${num(r.priced)} sudah ada harganya.${r.on ? "" : " Nyalakan yang mau kamu pakai."}`]);
+  open.add(id);
+}
+const drawProviders = () => [state.providers.length ? h("div", { className: "panel" }, state.providers.map(providerRow)) : empty("Belum ada provider. Cukup tempel Base URL dan API key-nya, model dan harganya dicari sendiri.", add("Tambah provider", () => editProvider()))];
 
 // ---- Rute ----
 
@@ -670,7 +689,7 @@ const KIND = { Terminal: 1, Editor: 7, Chat: 3, Kode: 2 };
 const appTile = (g) => { const w = g.name.split(" "); return h("div", { className: "tile", style: `--c:var(--s${KIND[g.group]})`, "aria-hidden": "true" }, w[1] ? w[0][0].toUpperCase() + w[1][0].toUpperCase() : g.name[0].toUpperCase() + g.name[1]); };
 const toolOf = (g) => g.auto && tools.find((a) => a.id === g.auto);
 function appCard(g) {
-  const a = toolOf(g), [text, cls] = a?.missing ? ["Perlu dipilih ulang", "warn"] : a?.on ? ["Lewat Lajur", "ok"] : a ? [a.installed ? "Terpasang, tinggal sambungkan" : "Satu perintah", ""] : ["", ""];
+  const a = toolOf(g), [text, cls] = a?.missing ? ["Perlu dipilih ulang", "warn"] : a?.on ? ["Lewat Lajur", "ok"] : a ? [g.where + (a.installed ? ", ada di laptop ini" : ""), ""] : ["", ""];
   return h("button", { type: "button", className: "app", onclick: () => { location.hash = "aplikasi/" + g.id; } }, appTile(g), h("h3", null, g.name), h("span", null, g.about), text && h("em", { className: cls }, text));
 }
 function drawTools() {
@@ -681,7 +700,12 @@ function drawTools() {
     grid.replaceChildren(...(list.length ? list.map(appCard) : [h("p", { className: "dim" }, "Tidak ada yang cocok. Program apa pun yang menerima Base URL OpenAI bisa memakai alamat di menu API.")]));
   };
   fill();
-  return [h("div", { className: "tools" }, h("input", { type: "search", value: hunt, placeholder: "Cari aplikasi", "aria-label": "Cari aplikasi", "data-k": "cari", oninput: (e) => { hunt = e.target.value; fill(); } }),
+  const here = tools.filter((a) => a.installed), off = here.filter((a) => !a.on);
+  const every = async (e) => { e.currentTarget.disabled = true; try { const r = await api("apps", "POST", { on: true }); if (r.failed.length) await ask("Ada yang belum tersambung", r.failed.map((x) => `${x.name}: ${x.error}`).join("\n")); } catch (x) { await oops(x); } refresh(); };
+  const auto = h("div", { className: "panel pad line", style: "margin-bottom:18px" }, h("div", { className: "who" }, h("h3", null, here.length ? `Ketemu ${here.length} aplikasi di laptop ini` : "Belum ketemu aplikasi di laptop ini"),
+    h("p", { className: "dim" }, here.length ? here.map((a) => a.name).join(", ") + (off.length ? ". Sekali klik langsung nyambung semua." : ". Semuanya sudah lewat Lajur.") : "Nanti kalau kamu pasang salah satunya, langsung muncul di sini.")),
+    off.length > 0 && btn("Sambungkan semua", every, "main"));
+  return [auto, h("div", { className: "tools" }, h("input", { type: "search", value: hunt, placeholder: "Cari aplikasi", "aria-label": "Cari aplikasi", "data-k": "cari", oninput: (e) => { hunt = e.target.value; fill(); } }),
     h("div", { className: "seg" }, ["Semua", ...new Set(guides.map((x) => x.group))].map((f) => h("button", { type: "button", "data-k": "f" + f, "aria-pressed": String(f === filter), onclick: () => { filter = f; draw(); } }, f)))), grid];
 }
 // What the example uses: one key and one model, shared by the API page and every guide.
@@ -708,7 +732,7 @@ function testBox(d) {
 }
 const home = (f) => (!f.startsWith("~/") ? f : /Win/.test(navigator.platform) ? "%USERPROFILE%\\" + f.slice(2).replaceAll("/", "\\") : f);
 function codeBox(raw, title, d) {
-  const url = `http://127.0.0.1:${state.port}`, fill = (key) => raw.replaceAll("{URL}", url + "/v1").replaceAll("{HOST}", url).replaceAll("{KEY}", key).replaceAll("{MODEL}", d.model || "prefix/model");
+  const url = `http://127.0.0.1:${state.port}`, fill = (key) => raw.replaceAll("{URL}", url + "/v1").replaceAll("{HOST}", url).replaceAll("{KEY}", key).replaceAll("{MODEL}", d.model || "nama-model");
   return h("div", { className: "code" }, h("div", null, h("code", null, home(title)), btn("Salin", copy(fill(d.key.key)), "small")), h("pre", { tabIndex: 0 }, fill(maskKey(d.key.key))));
 }
 const shell = () => (system === "win" ? "PowerShell" : "Terminal");
@@ -720,19 +744,20 @@ function drawGuide(g) {
   if (a) {
     const same = a.on && a.model === d.model && a.client === d.key.id;
     const put = (on) => api("apps/" + a.id, "POST", { on, model: d.model, client: d.key.id });
-    const change = async (on) => (on && a.note && !(await ask(`Nyalakan ${g.name} lewat Lajur?`, a.note, "Nyalakan")) ? false : put(on));
+    // The command stays short: only what differs from the automatic choice is spelled out.
+    const usual = a.on && d.names.includes(a.model) ? a.model : d.names[0];
     steps = [choose,
-      [h("p", null, "Masukkan ke ", g.name), codeBox(`lajur sambung ${a.id}${d.key.id ? ` --key ${quote(d.key.name)}` : ""}${d.model ? ` --model ${quote(d.model)}` : ""}`, shell(), d),
+      [h("p", null, "Masukkan ke ", g.name), codeBox(`lajur sambung ${a.id}${d.key.id || a.client ? ` --key ${quote(d.key.name)}` : ""}${d.model && d.model !== usual ? ` --model ${quote(d.model)}` : ""}`, shell(), d),
         h("div", { className: "line direct" }, h("div", { className: "who" }, h("h3", null, a.on ? "Sudah lewat Lajur" : "Atau langsung dari sini"),
-          h("p", { className: a.missing ? "warn" : "dim", style: "font-size:13px" }, a.missing === "key" ? "API key yang dipakainya sudah dihapus atau OFF. Pilih yang lain di atas." : a.missing ? `Model ${a.model} sudah tidak ada atau OFF. Pilih yang lain di atas.` : a.on ? `Memakai ${a.model}. Saat OFF, setelan aslinya dikembalikan.` : "Hasilnya sama dengan perintah di atas. Setelan lain tidak diubah.")),
-          a.on && !same && d.model && btn("Pakai pilihan di atas", () => put(true).then(refresh).catch(oops), "small"), toggle(a.on, `Lewatkan ${g.name} ke Lajur`, change)),
+          h("p", { className: a.missing ? "warn" : "dim", style: "font-size:13px" }, a.missing === "key" ? "API key yang dipakainya sudah dihapus atau OFF. Pilih yang lain di atas." : a.missing ? `Model ${a.model} sudah tidak ada atau OFF. Pilih yang lain di atas.` : a.on ? `Pakai ${a.model}. Kalau di-OFF, setelan awalnya balik lagi.` : "Hasilnya sama kayak perintah di atas. Setelan lain nggak diubah.")),
+          a.on && !same && d.model && btn("Pakai pilihan di atas", () => put(true).then(refresh).catch(oops), "small"), toggle(a.on, `Lewatkan ${g.name} ke Lajur`, put)),
         h("details", { open: opened, ontoggle: (e) => { opened = e.currentTarget.open; } }, h("summary", null, "Lihat isi setelannya"), codeBox(g.code, g.file, d))],
-      [h("p", null, g.run ? "Jalankan. Kalau sedang terbuka, tutup dan buka lagi." : "Buka ulang editornya."), g.run && codeBox(g.run, shell(), d), g.then && h("p", { className: "dim", style: "margin-top:8px" }, g.then)]];
+      [h("p", null, g.run ? "Tinggal pakai. Kalau lagi kebuka, tutup dulu terus buka lagi." : "Buka ulang editornya."), g.run && codeBox(g.run, shell(), d), g.then && h("p", { className: "dim", style: "margin-top:8px" }, g.then)]];
   } else steps = [choose, ...g.steps.map((s) => { const c = s.code ?? s[system]; return [h("p", null, s.t), c && codeBox(c, s.file || (/^\{(URL|HOST|KEY|MODEL)\}\/?$/.test(c) ? "Tempelkan" : shell()), d)]; })];
   const both = g.steps?.some((s) => s.win) && h("div", { className: "seg push" }, [["win", "Windows"], ["unix", "Mac / Linux"]].map(([k, l]) => h("button", { type: "button", "data-k": "y" + k, "aria-pressed": String(k === system), onclick: () => { system = k; draw(); } }, l)));
   return [h("div", { className: "guide" },
     h("div", null, both && h("div", { className: "bar", style: "margin-bottom:10px" }, both), h("div", { className: "panel pad" }, h("ol", { className: "steps" }, steps.map((x) => h("li", null, ...x))))),
-    h("div", { className: "panel pad" }, h("h2", null, "Coba pilihan ini"), d.model && testBox(d),
+    h("div", { className: "panel pad" }, g.where && h("div", null, h("h2", null, "Jalan di"), h("p", { className: "dim" }, g.where)), h("h2", null, "Coba pilihan ini"), d.model && testBox(d),
       h("p", { className: "dim" }, g.list === "auto" ? "Semua model yang ON di Lajur ikut muncul di sana." : "Nama modelnya diisi satu per satu di sana."), g.limit && h("p", { className: "warn", style: "font-size:13px" }, g.limit),
       h("a", { href: g.docs, target: "_blank", rel: "noopener", className: "dim" }, `Dokumentasi ${g.name}`)))];
 }
@@ -754,11 +779,41 @@ function openFinder() {
   $("cmd").replaceChildren(box, ul); fill(); $("cmd").showModal(); box.focus();
 }
 
+// ---- update ----
+
+// Release notes are plain text here: headings, bullets, and paragraphs up to the install section.
+function noteLines(md) {
+  const out = []; let ul = null;
+  for (const raw of md.split(/^## Cara pasang/m)[0].split("\n")) {
+    const t = raw.replace(/[*`]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+    if (raw.startsWith("- ")) { if (!ul) out.push(ul = h("ul")); ul.append(h("li", null, t.replace(/^- /, ""))); continue; }
+    ul = null; if (t) out.push(t.startsWith("#") ? h("h3", null, t.replace(/^#+ /, "")) : h("p", null, t));
+  }
+  return out;
+}
+function showUpdate() {
+  const u = state.update, msg = h("p", { role: "status", className: "dim" }, "Provider, API key, dan riwayat kamu nggak berubah."), old = state.version;
+  const go = btn("Update sekarang", async () => {
+    go.disabled = later.disabled = true; msg.className = "dim"; msg.textContent = "Mengunduh dan ngecek berkasnya…";
+    try { await api("update", "POST", {}); } catch (e) { msg.className = "err"; msg.textContent = e.message; go.disabled = later.disabled = false; return; }
+    msg.textContent = "Beres. Lajur lagi dibuka ulang…";
+    for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 500)); try { if ((await api("state")).version !== old) return location.reload(); } catch {} }
+    msg.className = "err"; msg.textContent = "Belum kebuka lagi. Buka Lajur dari menu Start.";
+  }, "main"), later = btn("Nanti saja", () => $("dlg").close());
+  $("dlg").replaceChildren(h("div", { style: "display:grid;gap:16px" }, h("h1", null, "Lajur " + u.version), h("div", { className: "notes" }, noteLines(u.notes)), msg, h("div", { className: "bar" }, go, later)));
+  $("dlg").showModal();
+}
+async function lookUpdate(e) {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Ngecek update…";
+  try { const r = await api("update"); state.update = r.update; if (r.update) { draw(); showUpdate(); } else { b.textContent = "Sudah paling baru"; setTimeout(() => { b.textContent = "Versi " + r.version; b.disabled = false; }, 2500); } }
+  catch (x) { b.textContent = "Versi " + state.version; b.disabled = false; oops(x); }
+}
+
 // ---- forms ----
 
 function openForm(title, fields, onsave, ondelete, label = "Simpan") {
   const msg = h("div", { className: "err", role: "alert" });
-  const run = async (fn) => { msg.textContent = ""; try { const after = await fn(); $("dlg").close(); await refresh(); if (typeof after === "function") after(); } catch (e) { msg.textContent = e.message; } };
+  const run = async (fn) => { const b = $("dlg").querySelector("[type=submit]"); msg.textContent = ""; b.disabled = true; b.textContent = "Sebentar…"; try { const after = await fn(); $("dlg").close(); await refresh(); if (typeof after === "function") after(); } catch (e) { msg.textContent = e.message; b.disabled = false; b.textContent = label; } };
   $("dlg").replaceChildren(h("form", { onsubmit: (e) => { e.preventDefault(); run(onsave); } }, h("h1", null, title), fields, msg,
     h("div", { className: "bar" }, h("button", { type: "submit", className: "main" }, label), btn("Batal", () => $("dlg").close()),
       ondelete && btn("Hapus", async () => { if (await ask(title.replace(/^Ubah/, "Hapus") + "?", "Tidak bisa dikembalikan. Riwayat biayanya tetap ada.", "Hapus", true)) run(ondelete); }, "bad push"))));
@@ -773,30 +828,20 @@ function modelRow(m = {}) {
 function editProvider(p) {
   const f = {}, removed = new Set();
   const field = (k, label, props, tag = "input") => h("label", null, label, (f[k] = h(tag, props)));
-  const rows = h("div", { className: "models" }, (p?.models.length ? p.models : [{}]).map(modelRow));
+  const rows = h("div", { className: "models" }, (p?.models || []).map(modelRow));
   const read = () => [...rows.children].map((r) => Object.fromEntries([...r.querySelectorAll("input")].map((i) => [i.name, i.value])));
-  const info = h("span", { className: "dim", role: "status" });
-  const pull = async () => {
-    info.textContent = "Mengambil daftar model…";
-    try {
-      const have = new Set(read().map((m) => m.id));
-      const ids = (await api(`provider/${p.id}/models`)).filter((x) => !have.has(x));
-      for (const r of [...rows.children]) if (!r.querySelector("[name=id]").value) r.remove();
-      rows.append(...ids.map((id) => modelRow({ id })));
-      info.textContent = `${ids.length} model baru`;
-    } catch (e) { info.textContent = e.message; }
-  };
   openForm(p ? "Ubah " + p.name : "Tambah provider", [
-    h("div", { className: "two" }, field("name", "Nama", { value: p?.name || "", required: true }), field("prefix", "Prefix, dipakai sebagai prefix/model", { value: p?.prefix || "", required: true })),
-    h("div", { className: "two" }, field("baseUrl", "Base URL", { value: p?.baseUrl || "", required: true, placeholder: "https://contoh.com/v1" }),
-      h("label", null, "Format", (f.type = h("select", null, h("option", { value: "openai", selected: p?.type !== "anthropic" }, "OpenAI (chat/completions)"), h("option", { value: "anthropic", selected: p?.type === "anthropic" }, "Anthropic (messages)"))))),
+    field("baseUrl", "Base URL", { value: p?.baseUrl || "", required: true, placeholder: "https://api.contoh.com/v1", spellcheck: false }),
     p?.keys.length > 0 && h("div", null, h("span", { className: "dim" }, "API key tersimpan, centang untuk menghapus"),
       p.keys.map((k, i) => h("label", { className: "row" }, h("input", { type: "checkbox", onchange: (e) => (e.target.checked ? removed.add(i) : removed.delete(i)) }), h("code", null, k)))),
-    field("addKeys", "Tambah API key dari provider, satu per baris", { rows: 2, spellcheck: false, autocomplete: "off" }, "textarea"),
-    h("div", null, h("span", { className: "dim" }, "Model dan harga dalam USD per 1 juta token. Harga boleh kosong."), rows,
-      h("div", { className: "bar" }, btn("Tambah model", () => rows.append(modelRow())), p && btn("Ambil dari provider", pull), info)),
-    field("timeout", "Batas tunggu jawaban pertama dalam detik, kosong = otomatis", { type: "number", min: 1, value: p?.timeout || "" }),
-  ], () => api("provider", "POST", { id: p?.id, name: f.name.value, prefix: f.prefix.value, baseUrl: f.baseUrl.value, type: f.type.value, addKeys: f.addKeys.value, removeKeys: [...removed], timeout: f.timeout.value, enabled: p?.enabled !== false, models: read() }),
+    field("addKeys", p ? "Tambah API key, satu per baris" : "API key", { rows: 2, spellcheck: false, autocomplete: "off", placeholder: p ? "" : "Kalau punya beberapa, satu per baris" }, "textarea"),
+    !p && h("p", { className: "dim" }, "Nama, model, dan harganya dicari otomatis setelah disimpan."),
+    h("details", { open: !!p }, h("summary", null, p ? "Nama, model, dan harga" : "Atur sendiri"), h("div", { style: "display:grid;gap:14px;margin-top:12px" },
+      h("div", { className: "two" }, field("name", "Nama", { value: p?.name || "", placeholder: "Otomatis dari alamatnya" }), field("prefix", "Nama singkat di depan model", { value: p?.prefix || "", placeholder: "Otomatis", spellcheck: false })),
+      h("div", null, h("span", { className: "dim" }, "Harga dalam USD per 1 juta token. Kosongkan kalau mau dicari otomatis."), rows, h("div", { className: "bar" }, btn("Tambah model", () => rows.append(modelRow())))),
+      h("div", { className: "two" }, h("label", null, "Format", (f.type = h("select", null, !p && h("option", { value: "" }, "Kenali otomatis"), h("option", { value: "openai", selected: p?.type === "openai" }, "OpenAI"), h("option", { value: "anthropic", selected: p?.type === "anthropic" }, "Anthropic")))),
+        field("timeout", "Batas tunggu jawaban, detik", { type: "number", min: 1, value: p?.timeout || "", placeholder: "Otomatis" })))),
+  ], async () => { const r = await api("provider", "POST", { id: p?.id, name: f.name.value, prefix: f.prefix.value, baseUrl: f.baseUrl.value, type: f.type.value, addKeys: f.addKeys.value, removeKeys: [...removed], timeout: f.timeout.value, enabled: p?.enabled !== false, models: read() }); if (r.scan) tellScan(r.id, r.scan); return null; },
     p && (() => api("provider/" + p.id, "DELETE")));
 }
 function editRoute(r) {
@@ -828,6 +873,7 @@ function draw() {
   const parts = PAGES[tab]();
   if (parts[0] !== $("page").firstChild) $("page").replaceChildren(...parts); // Pemantauan stays in place and updates itself
   if (board && tab === "pantau") { board.map.data(monitor[0].flows); board.map.traffic(active, []); }
+  $("ver").replaceChildren(state.update ? btn(`Update ke ${state.update.version}`, showUpdate, "main") : btn("Versi " + state.version, lookUpdate, "quiet"));
   $("run").className = "run"; $("run").replaceChildren(h("b", null, "Berjalan"), `127.0.0.1:${state.port}`);
   if (key) [...document.querySelectorAll("main [data-k]")].find((x) => x.dataset.k === key)?.focus();
 }
@@ -838,7 +884,7 @@ async function refresh() {
     if (now !== tab) return;
     state = s; if (m) monitor = m; if (t) tools = t; if (k) keyUse = k.clients;
     draw();
-  } catch (e) { console.error(e); $("run").className = "run down"; $("run").replaceChildren(h("b", null, "Terputus")); $("page").replaceChildren(empty("Lajur tidak menjawab. Buka lagi Lajur dari menu Start.")); }
+  } catch (e) { console.error(e); $("run").className = "run down"; $("run").replaceChildren(h("b", null, "Terputus")); $("page").replaceChildren(empty("Lajur-nya lagi mati. Buka lagi dari menu Start.")); }
 }
 // The server pushes a line when a request starts, moves, or ends. Nothing runs while the page is hidden.
 let line = null, soon = 0;

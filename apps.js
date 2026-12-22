@@ -27,7 +27,15 @@ function extension(prefix) {
   }
   return null;
 }
-const found = (a) => which(a.exe) || extension(a.ext);
+// A desktop app that shares its settings with the command line tool: known by its Start menu entry or its data.
+function desktop(a) {
+  if (a.app && process.platform === "win32" && !process.env.LAJUR_USERHOME) for (const root of [process.env.APPDATA, process.env.ProgramData]) {
+    const dir = root && path.join(root, "Microsoft/Windows/Start Menu/Programs");
+    try { if (fs.readdirSync(dir, { recursive: true }).some((n) => a.app.test(path.basename(String(n))))) return "aplikasi desktop"; } catch {}
+  }
+  return (a.traces || []).some((t) => fs.existsSync(path.join(home(), t))) ? "aplikasi desktop" : null;
+}
+const found = (a) => which(a.exe) || extension(a.ext) || desktop(a);
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "") : null);
 function write(f, text) {
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -117,9 +125,9 @@ const json = (file, values, lists = () => []) => ({
   file, on: (f, model, saved, key, names) => jsonOn(f, values(model, key, names), saved, lists(names, key)), off: (f, saved) => jsonOff(f, saved, lists([], "")),
 });
 const APPS = {
-  codex: { name: "Codex", exe: "codex", ext: "openai.chatgpt-", ...text(() => path.join(process.env.CODEX_HOME || path.join(home(), ".codex"), "config.toml"), tomlOn) },
+  codex: { name: "Codex", exe: "codex", ext: "openai.chatgpt-", app: /^(codex|chatgpt)\.lnk$/i, traces: [".codex/auth.json", ".codex/sessions"], ...text(() => path.join(process.env.CODEX_HOME || path.join(home(), ".codex"), "config.toml"), tomlOn) },
   opencode: {
-    name: "OpenCode", exe: "opencode", file: openCodeFile, off: jsonOff,
+    name: "OpenCode", exe: "opencode", app: /^opencode.*\.lnk$/i, traces: [".local/share/opencode"], file: openCodeFile, off: jsonOff,
     on(f, model, saved, key, names) {
       const major = saved?.major || openCodeMajor();
       const provider = major >= 2
@@ -129,8 +137,10 @@ const APPS = {
     },
   },
   claude: {
-    name: "Claude Code", exe: "claude", ext: "anthropic.claude-code-", note: "Tab Code di aplikasi Claude memakai setelan yang sama, jadi ikut lewat Lajur saat ini menyala.",
-    ...json(() => path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home(), ".claude"), "settings.json"),
+    // A file of its own, passed with --settings. The Claude desktop app reads settings.json too but always talks to
+    // Anthropic, so a Lajur model name in there would break it.
+    name: "Claude Code", exe: "claude",
+    ...json(() => path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home(), ".claude"), "lajur.json"),
       (model, key) => [[["env", "ANTHROPIC_BASE_URL"], base()], [["env", "ANTHROPIC_AUTH_TOKEN"], key], [["env", "ANTHROPIC_MODEL"], model], [["env", "ANTHROPIC_DEFAULT_HAIKU_MODEL"], model]]),
   },
   kilo: { name: "Kilo CLI", exe: "kilo", ...json(inHome(".config", "kilo", "kilo.json"), (model, key, names) => [[["provider", "lajur"], { name: "Lajur", npm: "@ai-sdk/openai-compatible", options: { baseURL: base() + "/v1", apiKey: key }, models: Object.fromEntries(names.map((m) => [m, { name: m }])) }], [["model"], "lajur/" + model]]) },
@@ -162,7 +172,7 @@ function list() {
     // Switched on before it was installed: write the settings again now that its version is known.
     if (c && c.present === false && where) try { const { model, client } = c; toggle(id, false); toggle(id, true, model, client, true); } catch (e) { console.error(`${id}: ${e.message}`); }
     const now = config.apps?.[id], key = now && keyOf(now.client);
-    return { id, name: a.name, note: a.note, file: now?.file || a.file(), installed: !!where, found: where, on: !!now, model: now?.model || null, client: now?.client || "",
+    return { id, name: a.name, file: now?.file || a.file(), installed: !!where, found: where, on: !!now, model: now?.model || null, client: now?.client || "",
       missing: !now ? null : !key || (key.id && !key.on) ? "key" : namesFor(key).includes(now.model) ? null : "model" };
   });
 }
@@ -183,10 +193,17 @@ function toggle(id, on, model, client, force) {
   } else if (saved) { a.off(saved.file, saved); delete config.apps[id]; }
   store.save();
 }
+// Looks for every tool on this computer and connects the ones it finds.
+function connectAll(client, model) {
+  if (!modelNames().length) throw bad("Belum ada model yang ON. Tambah provider dulu, modelnya nanti kebaca sendiri.");
+  const r = { on: [], failed: [] };
+  for (const [id, a] of Object.entries(APPS)) if (found(a)) try { toggle(id, true, model, client); r.on.push({ id, name: a.name, model: config.apps[id].model }); } catch (e) { r.failed.push({ id, name: a.name, error: e.message }); }
+  return r;
+}
 // After a key, a provider, or a route changes, rewrite the tools that are switched on. A model that is gone
 // is kept and reported by list(), so a new key still reaches the tool.
 function sync() {
   for (const [id, c] of Object.entries(config.apps || {})) try { toggle(id, true, c.model, c.client || "", true); } catch (e) { console.error(`${id}: ${e.message}`); }
 }
 
-module.exports = { list, toggle, sync, tomlOn, tomlOff };
+module.exports = { list, toggle, connectAll, sync, tomlOn, tomlOff };

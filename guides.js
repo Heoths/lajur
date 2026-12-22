@@ -2,7 +2,7 @@
 // {URL} = http://127.0.0.1:20128/v1, {HOST} = the same without /v1, {KEY}, {MODEL}: filled in by the page.
 // `auto` names the tool in apps.js that Lajur can set up by itself; `file` and `code` show what that writes and
 // `run` starts it. The others have steps: `code` is the same everywhere, `win` / `unix` differ per system.
-// `list` says how the model names get there: "auto" = Lajur supplies them, "manual" = typed in.
+// `where` says which versions of the program follow along. `list` says how the model names get there: "auto" = Lajur supplies them, "manual" = typed in.
 module.exports = [
   {
     "id": "codex",
@@ -14,7 +14,9 @@ module.exports = [
     "auto": "codex",
     "run": "codex",
     "file": "~/.codex/config.toml",
-    "code": "model = \"{MODEL}\"\nmodel_provider = \"lajur\"\n\n[model_providers.lajur]\nname = \"Lajur\"\nbase_url = \"{URL}\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"{KEY}\""
+    "code": "model = \"{MODEL}\"\nmodel_provider = \"lajur\"\n\n[model_providers.lajur]\nname = \"Lajur\"\nbase_url = \"{URL}\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"{KEY}\"",
+    "where": "CLI, aplikasi desktop, dan ekstensi editor",
+    "then": "Pakai aplikasi desktopnya? Nggak perlu buka CLI. Tutup dulu sampai benar-benar mati, terus buka lagi."
   },
   {
     "id": "opencode",
@@ -26,7 +28,9 @@ module.exports = [
     "auto": "opencode",
     "run": "opencode",
     "file": "~/.config/opencode/opencode.json",
-    "code": "{\n  \"model\": \"lajur/{MODEL}\",\n  \"providers\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"package\": \"@opencode/ai/providers/openai-compatible\",\n      \"settings\": {\n        \"baseURL\": \"{URL}\",\n        \"apiKey\": \"{KEY}\"\n      },\n      \"models\": {\n        \"{MODEL}\": {\n          \"name\": \"{MODEL}\"\n        }\n      },\n      \"discovery\": {\n        \"format\": \"openai\"\n      }\n    }\n  }\n}"
+    "code": "{\n  \"model\": \"lajur/{MODEL}\",\n  \"providers\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"package\": \"@opencode/ai/providers/openai-compatible\",\n      \"settings\": {\n        \"baseURL\": \"{URL}\",\n        \"apiKey\": \"{KEY}\"\n      },\n      \"models\": {\n        \"{MODEL}\": {\n          \"name\": \"{MODEL}\"\n        }\n      },\n      \"discovery\": {\n        \"format\": \"openai\"\n      }\n    }\n  }\n}",
+    "where": "CLI dan aplikasi desktop",
+    "then": "Pakai aplikasi desktopnya? Nggak perlu buka CLI. Tutup, buka lagi, modelnya langsung ada di daftar."
   },
   {
     "id": "claude",
@@ -37,9 +41,11 @@ module.exports = [
     "docs": "https://code.claude.com/docs/en/llm-gateway",
     "limit": "Anthropic tidak mendukung pemakaian model selain Claude di Claude Code, jadi model lain bisa berperilaku aneh.",
     "auto": "claude",
-    "run": "claude",
-    "file": "~/.claude/settings.json",
-    "code": "{\n  \"env\": {\n    \"ANTHROPIC_BASE_URL\": \"{HOST}\",\n    \"ANTHROPIC_AUTH_TOKEN\": \"{KEY}\",\n    \"ANTHROPIC_MODEL\": \"{MODEL}\",\n    \"ANTHROPIC_DEFAULT_HAIKU_MODEL\": \"{MODEL}\"\n  }\n}"
+    "run": "claude --settings \"$HOME/.claude/lajur.json\"",
+    "file": "~/.claude/lajur.json",
+    "code": "{\n  \"env\": {\n    \"ANTHROPIC_BASE_URL\": \"{HOST}\",\n    \"ANTHROPIC_AUTH_TOKEN\": \"{KEY}\",\n    \"ANTHROPIC_MODEL\": \"{MODEL}\",\n    \"ANTHROPIC_DEFAULT_HAIKU_MODEL\": \"{MODEL}\"\n  }\n}",
+    "where": "CLI saja",
+    "then": "Cuma jalan di CLI. Aplikasi Claude selalu nyambung ke Anthropic, jadi setelannya kupisah dan aplikasinya nggak keganggu."
   },
   {
     "id": "kilo-cli",
@@ -51,7 +57,8 @@ module.exports = [
     "auto": "kilo",
     "run": "kilo",
     "file": "~/.config/kilo/kilo.json",
-    "code": "{\n  \"model\": \"lajur/{MODEL}\",\n  \"provider\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"{URL}\",\n        \"apiKey\": \"{KEY}\"\n      },\n      \"models\": {\n        \"{MODEL}\": {\n          \"name\": \"{MODEL}\"\n        }\n      }\n    }\n  }\n}"
+    "code": "{\n  \"model\": \"lajur/{MODEL}\",\n  \"provider\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"{URL}\",\n        \"apiKey\": \"{KEY}\"\n      },\n      \"models\": {\n        \"{MODEL}\": {\n          \"name\": \"{MODEL}\"\n        }\n      }\n    }\n  }\n}",
+    "where": "CLI"
   },
   {
     "id": "qwen",
@@ -63,7 +70,8 @@ module.exports = [
     "auto": "qwen",
     "run": "qwen",
     "file": "~/.qwen/settings.json",
-    "code": "{\n  \"security\": {\n    \"auth\": {\n      \"selectedType\": \"openai\"\n    }\n  },\n  \"model\": {\n    \"name\": \"{MODEL}\"\n  },\n  \"env\": {\n    \"LAJUR_API_KEY\": \"{KEY}\"\n  },\n  \"modelProviders\": {\n    \"openai\": [\n      {\n        \"id\": \"{MODEL}\",\n        \"name\": \"{MODEL}\",\n        \"baseUrl\": \"{URL}\",\n        \"envKey\": \"LAJUR_API_KEY\"\n      }\n    ]\n  }\n}"
+    "code": "{\n  \"security\": {\n    \"auth\": {\n      \"selectedType\": \"openai\"\n    }\n  },\n  \"model\": {\n    \"name\": \"{MODEL}\"\n  },\n  \"env\": {\n    \"LAJUR_API_KEY\": \"{KEY}\"\n  },\n  \"modelProviders\": {\n    \"openai\": [\n      {\n        \"id\": \"{MODEL}\",\n        \"name\": \"{MODEL}\",\n        \"baseUrl\": \"{URL}\",\n        \"envKey\": \"LAJUR_API_KEY\"\n      }\n    ]\n  }\n}",
+    "where": "CLI"
   },
   {
     "id": "copilot-cli",
@@ -75,7 +83,8 @@ module.exports = [
     "auto": "copilot",
     "run": "copilot --model lajur/{MODEL}",
     "file": "~/.copilot/providers.json",
-    "code": "{\n  \"providers\": [\n    {\n      \"name\": \"lajur\",\n      \"type\": \"openai\",\n      \"baseUrl\": \"{URL}\",\n      \"apiKey\": \"{KEY}\"\n    }\n  ],\n  \"models\": [\n    {\n      \"id\": \"{MODEL}\",\n      \"provider\": \"lajur\"\n    }\n  ]\n}"
+    "code": "{\n  \"providers\": [\n    {\n      \"name\": \"lajur\",\n      \"type\": \"openai\",\n      \"baseUrl\": \"{URL}\",\n      \"apiKey\": \"{KEY}\"\n    }\n  ],\n  \"models\": [\n    {\n      \"id\": \"{MODEL}\",\n      \"provider\": \"lajur\"\n    }\n  ]\n}",
+    "where": "CLI"
   },
   {
     "id": "droid",
@@ -88,7 +97,8 @@ module.exports = [
     "run": "droid",
     "then": "Ketik /model di dalam Droid untuk memilih modelnya.",
     "file": "~/.factory/settings.json",
-    "code": "{\n  \"customModels\": [\n    {\n      \"model\": \"{MODEL}\",\n      \"displayName\": \"Lajur {MODEL}\",\n      \"baseUrl\": \"{URL}\",\n      \"apiKey\": \"{KEY}\",\n      \"provider\": \"generic-chat-completion-api\",\n      \"maxOutputTokens\": 16384\n    }\n  ]\n}"
+    "code": "{\n  \"customModels\": [\n    {\n      \"model\": \"{MODEL}\",\n      \"displayName\": \"Lajur {MODEL}\",\n      \"baseUrl\": \"{URL}\",\n      \"apiKey\": \"{KEY}\",\n      \"provider\": \"generic-chat-completion-api\",\n      \"maxOutputTokens\": 16384\n    }\n  ]\n}",
+    "where": "CLI"
   },
   {
     "id": "aider",
@@ -100,7 +110,8 @@ module.exports = [
     "auto": "aider",
     "run": "aider",
     "file": "~/.aider.conf.yml",
-    "code": "model: openai/{MODEL}\nopenai-api-base: {URL}\nopenai-api-key: {KEY}"
+    "code": "model: openai/{MODEL}\nopenai-api-base: {URL}\nopenai-api-key: {KEY}",
+    "where": "CLI"
   },
   {
     "id": "crush",
@@ -112,7 +123,8 @@ module.exports = [
     "auto": "crush",
     "run": "crush",
     "file": "~/.config/crush/crush.json",
-    "code": "{\n  \"providers\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"type\": \"openai-compat\",\n      \"base_url\": \"{URL}\",\n      \"api_key\": \"{KEY}\",\n      \"models\": [\n        {\n          \"id\": \"{MODEL}\",\n          \"name\": \"{MODEL}\",\n          \"context_window\": 128000,\n          \"default_max_tokens\": 8192\n        }\n      ]\n    }\n  },\n  \"models\": {\n    \"large\": {\n      \"provider\": \"lajur\",\n      \"model\": \"{MODEL}\"\n    },\n    \"small\": {\n      \"provider\": \"lajur\",\n      \"model\": \"{MODEL}\"\n    }\n  }\n}"
+    "code": "{\n  \"providers\": {\n    \"lajur\": {\n      \"name\": \"Lajur\",\n      \"type\": \"openai-compat\",\n      \"base_url\": \"{URL}\",\n      \"api_key\": \"{KEY}\",\n      \"models\": [\n        {\n          \"id\": \"{MODEL}\",\n          \"name\": \"{MODEL}\",\n          \"context_window\": 128000,\n          \"default_max_tokens\": 8192\n        }\n      ]\n    }\n  },\n  \"models\": {\n    \"large\": {\n      \"provider\": \"lajur\",\n      \"model\": \"{MODEL}\"\n    },\n    \"small\": {\n      \"provider\": \"lajur\",\n      \"model\": \"{MODEL}\"\n    }\n  }\n}",
+    "where": "CLI"
   },
   {
     "id": "llm",
@@ -239,7 +251,8 @@ module.exports = [
     "auto": "continue",
     "then": "Pilih modelnya di panel Continue.",
     "file": "~/.continue/config.yaml",
-    "code": "models:\n  - name: \"Lajur {MODEL}\"\n    provider: openai\n    model: \"{MODEL}\"\n    apiBase: {URL}\n    apiKey: {KEY}\n    roles: [chat, edit]"
+    "code": "models:\n  - name: \"Lajur {MODEL}\"\n    provider: openai\n    model: \"{MODEL}\"\n    apiBase: {URL}\n    apiKey: {KEY}\n    roles: [chat, edit]",
+    "where": "VS Code dan JetBrains"
   },
   {
     "id": "zed",

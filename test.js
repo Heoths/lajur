@@ -14,6 +14,9 @@ const store = require("./store");
 const { server, cooldowns, learned, squeeze, start } = require("./server");
 const { derivePrices } = require("./import-9router");
 const L = require("./learn");
+const Scan = require("./scan");
+const U = require("./update");
+const crypto = require("node:crypto"), zlib = require("node:zlib");
 
 const seen = [];
 let port, mock, mockPort, handler;
@@ -37,6 +40,7 @@ before(async () => {
   });
   await new Promise((ok) => mock.listen(0, "127.0.0.1", ok));
   mockPort = mock.address().port;
+  Scan.SOURCE.url = `http://127.0.0.1:${mockPort}/daftar-harga`; U.SOURCE.api = `http://127.0.0.1:${mockPort}/rilis`; // never the real internet
   port = await start(0);
 });
 after(() => { server.closeAllConnections(); server.close(); mock.closeAllConnections(); mock.close(); store.db.close(); fs.rmSync(home, { recursive: true, force: true }); });
@@ -299,7 +303,7 @@ test("Codex lewat provider Anthropic, tanpa stream, dan saat putus", async () =>
 
 test("saklar aplikasi: ON mengarahkan, OFF mengembalikan yang lama", async () => {
   const f = (...p) => path.join(process.env.LAJUR_USERHOME, ...p), readF = (p) => fs.readFileSync(p, "utf8");
-  const toml = f(".codex", "config.toml"), claude = f(".claude", "settings.json"), oc = f(".config", "opencode", "opencode.json");
+  const toml = f(".codex", "config.toml"), claude = f(".claude", "lajur.json"), oc = f(".config", "opencode", "opencode.json");
   fs.mkdirSync(path.dirname(toml), { recursive: true }); fs.mkdirSync(path.dirname(claude), { recursive: true });
   const tomlAsli = 'model = "gpt"\napproval_policy = "never"\n\n[profiles.x]\nmodel = "lain"\n';
   fs.writeFileSync(toml, tomlAsli); fs.writeFileSync(claude, JSON.stringify({ theme: "dark", env: { ANTHROPIC_MODEL: "lama" } }));
@@ -505,4 +509,82 @@ test("catatan alat dibuang dari pesan, dan teks jahat tidak memperlambat", () =>
   assert.equal(plain(`halo ${A}tidak ditutup`), `halo ${A}tidak ditutup`);
   assert.equal(plain(""), "");
   const t = performance.now(); plain(A.repeat(200000)); assert.ok(performance.now() - t < 500);
+});
+
+const BOOK = { openai: { models: { "gpt-9": { cost: { input: 2, output: 8, cache_read: 0.2 } } } }, anthropic: { models: { "claude-x-4-7": { cost: { input: 5, output: 25 } } } }, toko: { api: "https://api.toko.test/v1", models: { "gpt-9": { cost: { input: 1, output: 4 } } } } };
+test("pindai: cukup alamat dan key, nama, model, dan harga terisi sendiri", async () => {
+  handler = (r, res) => {
+    if (r.path === "/daftar-harga") return reply(res, 200, BOOK);
+    if (r.path === "/z/v1/models") return r.headers.authorization === "Bearer kunci-z" ? reply(res, 200, { data: [{ id: "gpt-9" }, { id: "punya-harga", pricing: { prompt: "0.000003", completion: "0.000015", input_cache_read: "0.0000003" } }, { id: "text-embed-3" }, { id: "entah" }] }) : reply(res, 401, { error: "x" });
+    if (r.path === "/z/models") return reply(res, 404, {});
+    reply(res, 200, chat("hai"));
+  };
+  store.record({ ts: Date.now(), provider: "Lokal", model: "gpt-9", tin: 1000, tout: 100, cached: 0, status: "ok" });
+  const p = await (await api("provider", "POST", { baseUrl: `127.0.0.1:${mockPort}/z`, addKeys: "kunci-z" })).json();
+  assert.deepEqual([p.name, p.prefix, p.type, p.baseUrl], ["Lokal", "lokal", "openai", `http://127.0.0.1:${mockPort}/z/v1`]);
+  assert.deepEqual(p.scan, { added: 4, total: 4, on: 3, priced: 2 });
+  const by = Object.fromEntries(p.models.map((m) => [m.id, m]));
+  assert.deepEqual([by["gpt-9"].in, by["gpt-9"].out, by["gpt-9"].src], [2, 8, "umum"]);
+  assert.deepEqual([by["punya-harga"].in, by["punya-harga"].out, by["punya-harga"].cached, by["punya-harga"].src], [3, 15, 0.3, "provider"]);
+  assert.equal(by["text-embed-3"].on, false); assert.equal(by.entah.in, null);
+  assert.ok(Math.abs(store.recent(1)[0].cost - (1000 * 2 + 100 * 8) / 1e6) < 1e-12, "biaya lama ikut dihitung");
+  // removed by hand stays away, a typed price is kept, and a full rescan brings everything back
+  await api("provider", "POST", { ...p, keys: undefined, addKeys: "", models: p.models.filter((m) => m.id !== "entah").map((m) => (m.id === "gpt-9" ? { ...m, in: 9 } : m)) });
+  const own = store.config.providers.find((x) => x.id === p.id);
+  assert.deepEqual(own.skip, ["entah"]); assert.equal(own.models.find((m) => m.id === "gpt-9").src, undefined);
+  const r = await (await api(`provider/${p.id}/scan`, "POST", {})).json();
+  assert.equal(r.added, 1); assert.equal(store.config.providers.find((x) => x.id === p.id).models.find((m) => m.id === "gpt-9").in, 9);
+  await api(`provider/${p.id}/model`, "POST", { all: true, on: false });
+  assert.ok(!store.modelNames().some((n) => n.startsWith("lokal/")));
+  // a wrong key is saved but says so
+  const s = await (await api("provider", "POST", { baseUrl: `http://127.0.0.1:${mockPort}/z/v1`, addKeys: "salah" })).json();
+  assert.equal(s.prefix, "lokal-2"); assert.match(s.scan.error, /API key ditolak/);
+});
+
+test("nama provider dan harga dari daftar", () => {
+  for (const [host, name] of [["api.deepseek.com", "Deepseek"], ["openrouter.ai", "Openrouter"], ["dashscope-intl.aliyuncs.com", "Aliyuncs"], ["api.toko.co.id", "Toko"], ["localhost:11434", "Lokal"]]) assert.equal(Scan.nameFrom(host), name);
+  const b = Scan.digest(BOOK);
+  assert.deepEqual(Scan.listPrice(b, "api.toko.test", "gpt-9"), [1, 4, null], "harga provider itu sendiri didahulukan");
+  assert.deepEqual(Scan.listPrice(b, "lain.test", "vendor/GPT-9"), [2, 8, 0.2]);
+  assert.deepEqual(Scan.listPrice(b, "lain.test", "claude-x-4.7-20260101"), [5, 25, null]);
+  assert.deepEqual(Scan.listPrice(b, "localhost:11434", "apa-saja"), [0, 0, 0]);
+  assert.equal(Scan.listPrice(b, "lain.test", "tidak-dikenal"), null);
+});
+
+test("sambung semua: hanya aplikasi yang ada di laptop", async () => {
+  const rumah = process.env.LAJUR_USERHOME, bin = path.join(rumah, ".local", "bin"), lama = process.env.PATH; fs.mkdirSync(bin, { recursive: true }); process.env.PATH = "";
+  fs.writeFileSync(path.join(bin, process.platform === "win32" ? "crush.exe" : "crush"), ""); fs.mkdirSync(path.join(rumah, ".codex", "sessions"), { recursive: true });
+  try {
+    const r = await (await api("apps", "POST", { on: true })).json();
+    assert.ok(["codex", "crush"].every((x) => r.on.some((y) => y.id === x))); assert.ok(!r.on.some((x) => x.id === "aider")); assert.deepEqual(r.failed, []);
+    for (const x of r.on) await api("apps/" + x.id, "POST", { on: false });
+    store.config.providers = []; store.config.routes = [];
+    assert.equal((await api("apps", "POST", { on: true })).status, 400);
+  } finally { process.env.PATH = lama; }
+});
+
+const tar = (files) => zlib.gzipSync(Buffer.concat([...Object.entries(files).flatMap(([n, d]) => { const b = Buffer.from(d), hd = Buffer.alloc(512); hd.write("package/" + n); hd.write(b.length.toString(8).padStart(11, "0"), 124); hd.write("0", 156); return [hd, b, Buffer.alloc((512 - (b.length % 512)) % 512)]; }), Buffer.alloc(1024)]));
+test("update dari dalam: dicek dulu, diganti, dan gagal dengan aman", async () => {
+  const dir = path.join(home, "terpasang"); fs.mkdirSync(path.join(dir, "lib"), { recursive: true });
+  const put = (n, d) => fs.writeFileSync(path.join(dir, n), d), get = (n) => fs.readFileSync(path.join(dir, n), "utf8");
+  put("package.json", '{"name":"lajur","version":"3.1.0"}'); put("ui.html", "lama"); put("cli.js", "lama"); put("lib/x.dll", "milik-ms");
+  const good = { "package.json": '{"name":"lajur","version":"3.2.0","engines":{"node":">=22.13"}}', "cli.js": "//baru", "ui.html": "baru", "server.js": "", "desktop.js": "", "apps.js": "", "update.js": "", "docs/x.txt": "isi", "../kabur.txt": "x", "lib/x.dll": "palsu" };
+  let data, digest, version = "3.2.0";
+  const serve = (files) => { data = tar(files); digest = "sha256:" + crypto.createHash("sha256").update(data).digest("hex"); };
+  handler = (r, res) => { if (r.path === "/rilis") return reply(res, 200, { tag_name: "v" + version, body: "- Baru", assets: [{ name: "lajur.tgz", digest, browser_download_url: `http://127.0.0.1:${mockPort}/unduh/lajur.tgz` }] }); res.end(data); };
+  const was = { ...U.HERE, files: U.SOURCE.files }; U.HERE.dir = dir; U.SOURCE.files = `http://127.0.0.1:${mockPort}/unduh/`;
+  let restarted = 0; server.on("lajur-restart", () => restarted++);
+  try {
+    serve(good); const real = digest; digest = "sha256:" + "0".repeat(64);
+    assert.equal((await api("update", "POST", {})).status, 502); assert.equal(get("ui.html"), "lama");
+    serve({ ...good, "server.js": "throw new Error('rusak')" });
+    assert.match((await (await api("update", "POST", {})).json()).error.message, /gagal dicoba/); assert.equal(get("ui.html"), "lama"); assert.equal(restarted, 0);
+    serve(good); assert.equal(digest, real);
+    assert.equal((await (await api("update")).json()).update.version, "3.2.0");
+    assert.deepEqual(await (await api("update", "POST", {})).json(), { version: "3.2.0", changed: true });
+    assert.deepEqual([get("ui.html"), get("cli.js"), get("docs/x.txt"), get("lib/x.dll"), restarted], ["baru", "//baru", "isi", "milik-ms", 1]);
+    assert.ok(!fs.existsSync(path.join(home, "kabur.txt")));
+    assert.deepEqual(await (await api("update", "POST", {})).json(), { version: "3.2.0", changed: false });
+    version = "3.1.9"; assert.equal((await (await api("update")).json()).update, null, "tidak pernah turun versi");
+  } finally { U.HERE.dir = was.dir; U.SOURCE.files = was.files; server.removeAllListeners("lajur-restart"); }
 });

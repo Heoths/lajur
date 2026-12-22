@@ -4,21 +4,21 @@
 
 # Lajur
 
-**Satu alamat untuk semua model AI-mu, dengan rute yang belajar dari reaksimu.**
+**Satu alamat buat semua AI kamu.**
 
-Router AI yang berjalan di laptop sendiri. Tanpa akun, tanpa server orang lain, tanpa satu pun paket npm tambahan.
+Punya API key di mana-mana dan capek ngisi ulang di tiap aplikasi? Taruh semuanya di Lajur, sekali aja.
 
-[Pasang](#pasang) · [Unduh](https://github.com/Heoths/lajur/releases/latest) · [Sambungkan aplikasi](#sambungkan-aplikasi) · [Rute yang belajar](#rute-yang-belajar) · [Keamanan](#keamanan)
+[Pasang](#pasang) · [Unduh](https://github.com/Heoths/lajur/releases/latest) · [Sambungin aplikasi](#sambungin-aplikasi) · [Yang baru](CHANGELOG.md)
 
-<img src="docs/pemantauan.png" alt="Halaman Pemantauan: permintaan mengalir dari rute ke provider secara langsung, beserta biaya, jumlah permintaan, token, dan jeda awal">
+<img src="docs/pemantauan.png" alt="Halaman Pemantauan Lajur: permintaan yang lagi jalan, biaya, dan jumlah token">
 
 </div>
 
-*Semua angka dan nama provider di gambar adalah data contoh.*
+*Angka dan nama provider di gambar cuma contoh.*
 
-## Kenapa ada Lajur
+## Ini apa sih?
 
-Setiap layanan AI punya alamat, API key, dan format sendiri. Kalau memakai tiga layanan di lima aplikasi, ada lima belas setelan yang harus dijaga. Lajur berdiri di tengahnya:
+Lajur itu program kecil yang jalan di laptop kamu. Tugasnya jadi perantara: aplikasi AI kamu ngobrol ke Lajur, terus Lajur yang nerusin ke provider.
 
 ```mermaid
 flowchart LR
@@ -26,144 +26,133 @@ flowchart LR
   B[OpenCode] --> L
   C[VS Code] --> L
   D[Skrip buatanmu] --> L
-  L(("Lajur<br/>127.0.0.1:20128"))
+  L(("Lajur"))
   L --> P1[Provider A]
   L --> P2[Provider B]
   L --> P3[Provider C]
 ```
 
-Aplikasi cukup tahu satu alamat. Kalau satu provider gagal, Lajur pindah ke berikutnya sebelum aplikasimu sadar.
-
-## Yang bisa dilakukan
-
-| | |
-|---|---|
-| **Satu Base URL** | Menerima format OpenAI Chat Completions, OpenAI Responses, dan Anthropic Messages, lalu menerjemahkannya ke format provider. Streaming dan pemanggilan alat ikut diterjemahkan. |
-| **Model ON dan OFF** | Hanya model yang kamu nyalakan yang muncul di aplikasi lain, dengan nama seperti `rap/deepseek` atau `kelontong/glm`. |
-| **Banyak API key** | Buat key terpisah untuk tiap aplikasi, batasi model yang boleh dipakainya, dan matikan kapan saja. |
-| **Panggilan bersamaan** | Banyak model dan provider berjalan sekaligus tanpa antre. |
-| **Pindah otomatis** | Provider yang gagal diistirahatkan sebentar dan permintaannya dilanjutkan ke tujuan lain. |
-| **Biaya terlihat** | Estimasi per model, per hari, dan per API key dari harga yang kamu isi. Model tanpa harga ditandai, bukan dihitung nol. |
+Jadi kalau mau ganti provider atau nambah key, kamu ubahnya di satu tempat. Kalau ada provider yang lagi down, Lajur pindah ke yang lain dan kerjaan kamu tetap jalan.
 
 ## Pasang
 
-Butuh [Node.js](https://nodejs.org) 22.13 atau lebih baru.
+Butuh [Node.js](https://nodejs.org) versi 22.13 ke atas. Buka PowerShell, terus:
 
 ```powershell
 npm install -g https://github.com/Heoths/lajur/releases/latest/download/lajur.tgz
 lajur pasang
 ```
 
-Setelah itu cari **Lajur** di menu Start. Ikonnya ada di dekat jam, dan tombol X hanya menutup jendela.
+Habis itu cari **Lajur** di menu Start. Ikonnya nongkrong di dekat jam, dan tombol X cuma nutup jendelanya.
 
-Di macOS dan Linux, jalankan `lajur`. Tampilannya terbuka di browser. Ikon dan jendela sendiri hanya ada di Windows.
+Pakai Mac atau Linux? Ketik `lajur`, nanti kebuka di browser. Ikon dan jendela sendiri baru ada di Windows.
+
+Kalau ada versi baru, tombol **Update** muncul di pojok kiri bawah aplikasinya. Klik, tunggu sebentar, Lajur kebuka lagi dengan versi baru. Provider dan setelan kamu nggak ikut berubah.
+
+## Masukin provider
+
+<img src="docs/provider.png" alt="Halaman Provider: tiap provider dan model punya tombol ON dan OFF sendiri">
+
+Klik **Tambah provider**, tempel Base URL dan API key-nya, simpan. Nama, daftar model, dan harganya dicari sendiri sama Lajur.
+
+- Modelnya sedikit? Langsung nyala semua. Kalau lebih dari 40, kamu pilih dulu mana yang mau dipakai.
+- Harga diambil dari provider kalau mereka nyantumin. Kalau nggak ada, Lajur nyari di daftar harga publik [models.dev](https://models.dev) dan nulisnya "kira-kira", soalnya tagihan aslinya bisa beda.
+- Model baru dicek sekali sehari.
+
+Bisa buat provider mana pun yang formatnya OpenAI atau Anthropic, termasuk Ollama dan LM Studio di laptop sendiri.
+
+## Sambungin aplikasi
+
+<img src="docs/sambung.png" alt="Halaman OpenCode di Lajur: pilih API key, jalankan satu perintah, langsung pakai">
+
+Paling gampang begini:
+
+```powershell
+lajur sambung
+```
+
+Lajur nyari aplikasi yang ada di laptop kamu dan nyambungin semuanya. Mau satu aja? `lajur sambung opencode`. Mau dibalikin? `lajur putus opencode`. Kalau lebih suka klik, semuanya ada di halaman **Aplikasi**.
+
+| Aplikasi | Jalan di mana |
+|---|---|
+| OpenCode | CLI dan aplikasi desktopnya. Nggak perlu buka CLI dulu |
+| Codex | CLI, aplikasi desktop, dan ekstensi editor |
+| Continue | VS Code dan JetBrains |
+| Kilo CLI, Qwen Code, Copilot CLI, Factory Droid, Aider, Crush | CLI |
+
+Buat VS Code Chat, Cline, Roo Code, Kilo Code, Zed, Open WebUI, Jan, Cherry Studio, Chatbox, LibreChat, Goose, llm, n8n, Python, dan JavaScript, alamat dan key-nya masih diisi sendiri. Panduannya ada di aplikasi, tinggal salin.
+
+Aplikasi lain juga bisa asal ada kolom Base URL. Isi `http://127.0.0.1:20128/v1`, terus ambil API key dari halaman **API**.
+
+## Rute yang belajar
+
+Rute itu satu nama yang isinya beberapa model. Yang paling seru namanya **belajar**.
+
+Cara kerjanya simpel. Kalau kamu lanjut ke topik lain, berarti jawaban tadi oke. Kalau kamu ngetik "masih salah", Lajur langsung naikin percakapan itu ke model yang lebih kuat. Lama-lama dia tahu tugas mana yang cukup pakai model murah dan mana yang nggak.
+
+Yang disimpan cuma angka hitungannya, isi chat kamu nggak. Kekurangannya, dia baru ngerti keluhan yang jelas dalam bahasa Indonesia dan Inggris. Kalau kamu nyindir halus, kemungkinan lolos.
+
+Selain itu ada **urut**, **bagi rata**, **tercepat**, dan **pintar**.
+
+## Aman nggak?
+
+- Lajur cuma bisa dibuka dari laptop kamu. Orang lain di Wi-Fi yang sama nggak bisa masuk.
+- Tiap permintaan wajib pakai API key Lajur, dan tiap aplikasi bisa dikasih key sendiri.
+- Nggak ada pelacakan. Selain ke provider kamu, Lajur cuma ngecek versi baru di GitHub dan ngambil daftar harga dari models.dev. Dua-duanya nggak ngirim data kamu.
+- Berkas update dicocokin dulu sama kode sidik dari GitHub. Versi barunya juga dicoba dulu, dan kalau gagal, yang lama tetap dipakai.
+
+Satu hal yang perlu kamu tahu: API key provider disimpan apa adanya di `~/.lajur/config.json`, belum dienkripsi. Jadi jangan bagiin file itu, dan hati-hati kalau laptopnya dipakai bareng.
+
+Nemu celah keamanan? Lapornya lewat [sini](SECURITY.md).
+
+## Semua perintah
+
+```text
+lajur                      nyalakan dan buka jendelanya
+lajur stop                 matikan
+lajur update               pasang versi terbaru
+lajur sambung              sambungkan semua aplikasi yang ketemu
+lajur sambung <aplikasi>   sambungkan satu aplikasi
+lajur putus <aplikasi>     balikin ke setelan awal
+lajur pasang               taruh di menu Start dan nyala bareng Windows
+lajur lepas                hapus pintasannya
+lajur import-9router       pindahin provider dan riwayat dari 9router
+```
 
 <details>
-<summary>Jendela sendiri di Windows</summary>
+<summary>Mau jendela sendiri yang nyatu sama halamannya?</summary>
 
-Tanpa langkah ini, Lajur memakai jendela Brave, Chrome, atau Edge tanpa tab. Untuk jendela sendiri yang bilah judulnya menyatu dengan halaman, ambil paket [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) dari Microsoft, lalu taruh tiga berkas ini di folder `lib` di dalam folder Lajur:
+Bawaannya Lajur kebuka di jendela Brave, Chrome, atau Edge tanpa tab. Kalau mau jendela sendiri, ambil paket [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) dari Microsoft, terus taruh tiga berkas ini di folder `lib` di dalam folder Lajur:
 
 - `Microsoft.Web.WebView2.Core.dll` (versi .NET Framework)
 - `Microsoft.Web.WebView2.WinForms.dll` (versi .NET Framework)
 - `WebView2Loader.dll` (win-x64)
 
-Berkas milik Microsoft itu tidak disertakan di repo ini.
+Berkasnya punya Microsoft, jadi nggak aku sertakan di sini.
 
 </details>
 
-## Sambungkan aplikasi
+<details>
+<summary>Mau ngoprek kodenya?</summary>
 
-<img src="docs/sambung.png" alt="Halaman OpenCode: pilih API key dan model, salin satu perintah, lalu jalankan">
-
-Buka **Aplikasi**, pilih API key dan model, lalu salin perintahnya:
-
-```powershell
-lajur sambung opencode --key "Laptop" --model "rap/deepseek"
-```
-
-Lajur menulis setelan ke tempat yang benar dan membiarkan setelanmu yang lain. `lajur putus opencode` mengembalikan yang asli.
-
-**Satu perintah:** Codex, OpenCode, Kilo CLI, Qwen Code, Copilot CLI, Factory Droid, Aider, Crush, Continue.
-
-**Dengan panduan isi:** VS Code Chat, Cline, Roo Code, Kilo Code, Zed, Open WebUI, Jan, Cherry Studio, Chatbox, LibreChat, Goose, llm, n8n, Python, JavaScript, dan terminal.
-
-Program lain juga bisa, asal menerima alamat sendiri:
-
-| Isian | Nilai |
-|---|---|
-| Base URL (OpenAI) | `http://127.0.0.1:20128/v1` |
-| Base URL (Anthropic) | `http://127.0.0.1:20128` |
-| API key | dari halaman **API** |
-| Model | `prefix/model` atau nama rute |
-
-Daftar model tersedia di `/v1/models`, jadi program yang bisa membacanya menampilkan model yang ON dengan sendirinya.
-
-## Rute yang belajar
-
-Rute adalah satu nama untuk beberapa model. Ada lima cara memilih: **urut**, **bagi**, **cepat**, **pintar**, dan **belajar**.
-
-Router biasa menebak tingkat kesulitan dari isi pertanyaan. Rute **belajar** memakai tanda yang lebih jujur, yaitu pesanmu berikutnya:
-
-- Kamu lanjut ke hal lain. Berarti jawaban tadi cukup.
-- Kamu menulis "masih salah" atau "still broken". Berarti modelnya kurang kuat, dan percakapan itu langsung naik ke model yang lebih besar.
-
-Dari situ Lajur menghitung model termurah yang masih cukup untuk tugas ringan, sedang, dan berat. Hitungannya memudar setengahnya tiap 14 hari, dan sesekali percakapan baru mencoba model yang lebih ringan, supaya rutenya ikut berubah saat modelnya berubah.
-
-Yang disimpan hanya angka. Isi pesanmu tidak pernah ditulis ke disk.
-
-> Batasnya: Lajur mengenali keluhan dari kata-kata umum dalam bahasa Indonesia dan Inggris. Sindiran halus bisa terlewat. Semua hitungannya terlihat di halaman **Rute** dan bisa dihapus dengan satu tombol.
-
-## Provider
-
-<img src="docs/provider.png" alt="Halaman Provider dengan saklar ON dan OFF untuk tiap provider dan tiap model">
-
-Provider apa pun yang memakai format OpenAI atau Anthropic bisa ditambahkan sendiri dengan Base URL dan API key. Kalau satu provider punya beberapa key, Lajur membaginya per percakapan supaya cache prompt di sana tetap terpakai.
-
-## Perintah
-
-```text
-lajur                      jalankan dan buka jendelanya
-lajur --no-open            jalankan tanpa membuka jendela
-lajur stop                 hentikan
-lajur sambung <aplikasi>   masukkan setelan Lajur ke aplikasi itu
-lajur putus <aplikasi>     kembalikan setelan aslinya
-lajur pasang               ikon di menu Start dan jalan otomatis saat Windows menyala
-lajur lepas                hapus kedua pintasan itu
-lajur autostart on|off     jalan otomatis saat Windows menyala
-lajur import-9router       pindahkan provider dan riwayat dari 9router
-```
-
-## Keamanan
-
-- Server hanya mendengarkan di `127.0.0.1`. Perangkat lain di jaringan yang sama tidak bisa membukanya.
-- Setiap panggilan ke `/v1` wajib memakai API key Lajur. Halaman web lain di browser tidak bisa memakai panelnya.
-- Tidak ada telemetri. Lajur hanya menghubungi provider yang kamu isi sendiri.
-- **Yang perlu kamu tahu:** API key provider disimpan sebagai teks biasa di `~/.lajur/config.json`. Siapa pun yang bisa masuk ke akun komputermu bisa membacanya.
-
-Menemukan celah? Lihat [SECURITY.md](SECURITY.md).
-
-## Untuk yang ingin mengubahnya
-
-Tanpa proses build dan tanpa dependensi. Ubah berkasnya, lalu jalankan lagi.
+Nggak ada proses build dan nggak ada paket tambahan. Ubah berkasnya, jalankan lagi, selesai.
 
 | Berkas | Isinya |
 |---|---|
-| `server.js` | menerima permintaan, memilih tujuan, pindah saat gagal |
-| `translate.js`, `responses.js` | terjemahan antarformat |
-| `smart.js`, `learn.js`, `plain.js` | menilai berat tugas dan belajar dari reaksi |
-| `store.js` | setelan dan riwayat (SQLite bawaan Node.js) |
-| `apps.js`, `guides.js` | menyambungkan aplikasi lain |
+| `server.js` | nerima permintaan, milih tujuan, pindah kalau gagal |
+| `translate.js`, `responses.js` | nerjemahin antarformat |
+| `scan.js` | nyari model dan harga |
+| `smart.js`, `learn.js`, `plain.js` | nilai berat tugas dan belajar dari reaksi |
+| `apps.js`, `guides.js` | nyambungin aplikasi lain |
+| `update.js` | update dari dalam |
+| `store.js` | setelan dan riwayat |
 | `ui.html` | seluruh tampilan |
 | `desktop.js`, `tray.ps1` | ikon dan jendela di Windows |
 
-```powershell
-node --test test.js
-```
+Tesnya: `node --test test.js`. Isinya 41 pengujian pakai provider bohongan, jadi nggak makan kuota kamu.
 
-37 pengujian berjalan dengan provider tiruan, termasuk sepuluh panggilan bersamaan dan pengembalian setelan aplikasi. Perintah `sambung` juga dicoba dengan program aslinya untuk Codex, OpenCode, Kilo CLI, Qwen Code, Copilot CLI, dan Crush. Sisanya mengikuti dokumentasi resminya, tetapi belum dicoba dengan program aslinya.
+Perintah `sambung` sudah dicoba bareng CLI asli Codex, OpenCode, Kilo, Qwen Code, Copilot, dan Crush. Factory Droid, Aider, Continue, dan versi aplikasi desktop baru ngikutin dokumentasi, belum dicoba langsung. Kalau ada yang nggak jalan, buka [issue](https://github.com/Heoths/lajur/issues) ya.
 
-## Terima kasih
+</details>
 
-Ide awalnya dari [9router](https://github.com/decolua/9router). Lajur ditulis dari nol dan tidak memakai kodenya.
-
-Lisensi [MIT](LICENSE).
+Idenya dari [9router](https://github.com/decolua/9router), tapi kodenya ditulis dari nol. Lisensinya [MIT](LICENSE), bebas dipakai.
