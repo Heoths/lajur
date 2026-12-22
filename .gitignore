@@ -1,0 +1,12 @@
+node_modules/
+*.tgz
+
+# milik Microsoft, lihat README
+lib/
+
+# data pribadi
+.lajur/
+config.json
+*.db
+*.db-*
+.env*

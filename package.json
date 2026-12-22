@@ -1,0 +1,35 @@
+{
+  "name": "lajur",
+  "version": "3.0.0",
+  "description": "Router AI lokal yang ringan: satu Base URL untuk semua provider, dengan rute yang belajar dari reaksimu.",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "lajur": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "desktop.js",
+    "tray.ps1",
+    "lajur.ico",
+    "server.js",
+    "translate.js",
+    "store.js",
+    "responses.js",
+    "smart.js",
+    "learn.js",
+    "guides.js",
+    "apps.js",
+    "import-9router.js",
+    "ui.html",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node cli.js",
+    "test": "node --test test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

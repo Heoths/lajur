@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1012">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5f7">
+<title>Lajur</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc83d'/%3E%3Cpath d='M6 10h5c6 0 5 6 10 6h5M6 16h20M6 22h5c6 0 5-6 10-6' fill='none' stroke='%231a1400' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* One surface from the title bar down: window bar, menu, and page share --bg; only panels are raised.
+   Yellow is kept for the logo and for traffic that is moving right now. Green means ON. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f5f7, #0f1012); --card: light-dark(#ffffff, #17191c); --raise: light-dark(#eceef1, #212429); --well: light-dark(#f7f8fa, #111316);
+  --ink: light-dark(#16181b, #f2f3f5); --dim: light-dark(#59616b, #9ba2ab); --line: light-dark(#e0e3e8, #272b30); --edge: light-dark(#c3c9d0, #3b4148);
+  --brand: #ffc83d; --on: #1a1400; --live: light-dark(#8f6400, #ffc83d); --bar: light-dark(#b98200, #ffc83d);
+  --good: light-dark(#157a49, #55cf90); --bad: light-dark(#bf2e20, #ff8a7a); --warn: light-dark(#96500b, #ffb070); --switch: light-dark(#1b8a54, #2fa36b);
+  --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); --s4: light-dark(#f2a600, #d28e05);
+  --s5: light-dark(#ee7fac, #e24d8b); --s6: light-dark(#008a17, #0aac23); --s7: light-dark(#6a4ce2, #9887ef); --s8: light-dark(#ec4647, #eb6263); --s0: light-dark(#7d8691, #7b848e);
+  --lift: 0 1px 2px light-dark(rgb(20 25 35 / .06), rgb(0 0 0 / .3));
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+body { margin: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, .big { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; }
+h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; }
+h2 { font-size: 15.5px; line-height: 1.4; }
+h3 { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+svg.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; font-family: inherit; font-size: 12px; color: var(--dim); }
+
+aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 16px 0 14px 14px; }
+.own aside { padding-top: 6px; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; font: 600 17px "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.own .logo { display: none; }
+.mark { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--brand); color: var(--on); }
+.mark svg.ic { width: 21px; height: 21px; stroke-width: 2.3; }
+#find { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; padding: 0 8px 0 10px; color: var(--dim); text-align: left; box-shadow: var(--lift); }
+#find span { flex: 1; }
+nav div { display: grid; gap: 1px; padding-bottom: 16px; }
+nav small { padding: 0 10px 5px; font-size: 12.5px; color: var(--dim); }
+nav button { display: flex; align-items: center; gap: 11px; min-height: 36px; padding: 0 10px; border: 1px solid transparent; background: none; color: var(--dim); text-align: left; }
+nav button:hover { background: var(--raise); border-color: transparent; color: var(--ink); }
+nav button[aria-current=page] { background: var(--card); border-color: var(--line); color: var(--ink); font-weight: 600; box-shadow: var(--lift); }
+.foot { margin-top: auto; display: grid; gap: 10px; }
+.run { display: grid; gap: 1px; padding: 0 10px; font-size: 13px; color: var(--dim); }
+.run b { font-weight: 600; color: var(--good); }
+.run.down b { color: var(--bad); }
+.foot .bar { flex-wrap: nowrap; }
+.foot button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 10px; font-size: 13px; }
+#base { flex: 1; }
+
+main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 28px 64px; }
+.own main { padding-top: 8px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; min-height: 48px; }
+.head p { color: var(--dim); }
+section + section { margin-top: 28px; }
+section > .bar:first-child { margin-bottom: 10px; min-height: 36px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { min-height: 36px; padding: 0 13px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+button:hover { border-color: var(--edge); background: var(--raise); }
+button:disabled { opacity: .55; cursor: default; }
+button.main { display: inline-flex; align-items: center; gap: 7px; background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+button.main:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+button.small { min-height: 32px; padding: 0 11px; font-size: 13px; }
+button.bad { color: var(--bad); }
+:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+input, select, textarea { width: 100%; min-height: 36px; background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+input:hover, select:hover, textarea:hover { border-color: var(--edge); }
+input[type=checkbox] { width: 17px; min-height: 17px; flex: none; accent-color: var(--switch); }
+label { display: block; font-size: 13px; color: var(--dim); }
+label > input, label > select, label > textarea { margin-top: 5px; color: var(--ink); font-size: 14px; }
+label.row { display: flex; gap: 10px; align-items: center; min-height: 32px; color: var(--ink); }
+label.row > input { margin: 0; }
+.switch { flex: none; width: 40px; min-height: 24px; height: 24px; padding: 2px; border-radius: 12px; background: var(--edge); border-color: transparent; }
+.switch:hover { background: var(--dim); }
+.switch::after { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform .16s ease-out; }
+.switch[aria-checked=true] { background: var(--switch); }
+.switch[aria-checked=true]::after { transform: translateX(16px); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.push { margin-left: auto; }
+.dim { color: var(--dim); font-size: 13px; }
+.err, .fail { color: var(--bad); }
+.warn { color: var(--warn); }
+.ok { color: var(--good); }
+code, pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+code { line-height: 1.5; overflow-wrap: anywhere; }
+.seg { display: flex; padding: 3px; background: var(--raise); border-radius: 9px; }
+.seg button { min-height: 30px; padding: 0 12px; border-color: transparent; background: none; color: var(--dim); font-size: 13px; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed=true] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--lift); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--lift); }
+.pad { padding: 18px 20px; }
+.empty { display: grid; gap: 14px; justify-items: center; padding: 40px 20px; text-align: center; color: var(--dim); }
+.empty p { max-width: 56ch; }
+.tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9px; background: color-mix(in srgb, var(--c, var(--s0)) 20%, var(--card)); border: 1px solid color-mix(in srgb, var(--c, var(--s0)) 45%, var(--card)); color: var(--ink); font-size: 12.5px; font-weight: 700; }
+.tile.s { width: 28px; height: 28px; border-radius: 7px; font-size: 11px; }
+.off .tile { filter: grayscale(1); opacity: .6; }
+
+/* one row per thing you can switch: provider, key */
+.item { padding: 13px 18px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.line { display: flex; align-items: center; gap: 14px; }
+.line > .who { flex: 1 1 200px; min-width: 0; }
+.who code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.keys .line { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) auto 40px; }
+.keys .bar { justify-content: flex-end; min-width: 140px; }
+.keys .state { text-align: center; }
+.sub { margin: 13px 0 0 50px; border-top: 1px solid var(--line); }
+.sub > div { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sub > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.sub code { flex: 1; min-width: 0; }
+.note:not(:empty) { margin: 6px 0 0 50px; }
+
+/* Pemantauan */
+.start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.start > div { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 18px 20px; }
+.start > div + div { border-left: 1px solid var(--line); }
+.start button { margin-top: 6px; }
+.map { position: relative; overflow: hidden; }
+.map > svg, .map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map > svg path { fill: none; stroke: var(--edge); stroke-linecap: round; transition: stroke-width .3s, opacity .3s; }
+.map > svg path.idle { opacity: .55; }
+.map > svg path.broken { stroke: var(--bad); stroke-dasharray: 4 7; }
+.node { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px 0 9px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s; }
+.node > div:last-child { min-width: 0; line-height: 1.3; }
+.node strong { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node span { display: block; font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.node.live { border-color: var(--live); }
+.node.live span { color: var(--live); }
+.hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 7px; width: 116px; padding: 15px 8px 11px; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; text-align: center; }
+.hub .mark { width: 42px; height: 42px; border-radius: 11px; }
+.hub .mark svg.ic { width: 29px; height: 29px; }
+.hub span { font-size: 12.5px; color: var(--dim); }
+.hub.live span { color: var(--live); font-weight: 600; }
+.pop { position: absolute; left: 0; top: 0; padding: 2px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--raise); font-size: 12.5px; font-weight: 600; white-space: nowrap; animation: pop 2.6s ease-out forwards; }
+@keyframes pop { 0% { opacity: 0; margin-top: 8px; } 9%, 75% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -8px; } }
+
+.stats { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); margin-top: 14px; }
+.stats > div { min-width: 0; padding: 15px 20px 14px; }
+.stats > div + div { border-left: 1px solid var(--line); }
+.big { display: block; margin: 1px 0; font-size: 25px; line-height: 1.3; letter-spacing: -.02em; }
+.split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.split > .panel { display: flex; flex-direction: column; min-width: 0; padding: 16px 20px 14px; }
+.split > .panel > .empty { margin: auto; }
+.plot { position: relative; flex: 1 1 210px; min-height: 210px; margin: 14px 0 0; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot line { stroke: var(--line); }
+.plot text { fill: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot path { fill: var(--bar); opacity: .8; }
+.plot path.hot { opacity: 1; }
+.tip { position: absolute; z-index: 1; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--raise); font-size: 12.5px; pointer-events: none; white-space: nowrap; }
+.tip b { display: block; font-size: 14px; }
+.feed { margin: 8px 0 0; padding: 0; list-style: none; }
+.feed li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.feed li:first-child { border-top: 0; }
+.feed strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed span { font-size: 12.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .r { text-align: right; font-variant-numeric: tabular-nums; }
+.feed .fail { color: var(--bad); }
+
+.wrap { overflow-x: auto; padding: 4px 20px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 13px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 0; }
+.hop { overflow-wrap: anywhere; min-width: 160px; }
+
+.routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }
+.route { display: grid; gap: 14px; align-content: start; padding: 18px 20px; }
+.stops { margin: 0; padding: 0; list-style: none; }
+.stops li { position: relative; display: flex; gap: 12px; align-items: center; min-width: 0; padding: 5px 0; }
+.stops li + li::before { content: ""; position: absolute; left: 13px; top: -5px; height: 10px; border-left: 2px solid var(--edge); }
+.stops code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.learn { padding-top: 12px; border-top: 1px solid var(--line); }
+.learn td, .learn th { padding: 5px 12px 5px 0; border: 0; font-size: 13px; }
+.learn button { margin-top: 8px; }
+
+.field { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.field:first-child { padding-top: 0; }
+.field:last-child { padding-bottom: 0; border-bottom: 0; }
+.field code { font-size: 13.5px; }
+
+/* Aplikasi: catalogue and one guide */
+.tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.tools input { flex: 1 1 200px; max-width: 320px; background: var(--card); }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.app { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; align-content: start; min-height: 88px; padding: 14px 15px; text-align: left; border-radius: 12px; box-shadow: var(--lift); }
+.app .tile { grid-row: 1 / 3; }
+.app span { font-size: 13px; line-height: 1.4; color: var(--dim); }
+.app em { grid-column: 2; margin-top: 3px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--dim); }
+.app em.ok { color: var(--good); }
+.guide { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.guide > .panel:last-child { position: sticky; top: 14px; display: grid; gap: 14px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.steps > li { position: relative; padding: 0 0 22px 42px; counter-increment: n; }
+.steps > li::before { content: counter(n); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: 50%; background: var(--card); font-size: 12.5px; font-weight: 600; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 6px; border-left: 1px solid var(--line); }
+.steps > li:last-child { padding-bottom: 0; }
+.pick { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-top: 10px; }
+.direct { margin-top: 14px; }
+details { margin-top: 14px; }
+summary { width: fit-content; cursor: pointer; font-size: 13px; color: var(--dim); }
+summary:hover { color: var(--ink); }
+.code { margin-top: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--well); overflow: hidden; }
+.code > div { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 5px 0 13px; border-bottom: 1px solid var(--line); }
+.code > div > code { flex: 1; color: var(--dim); }
+.code button { min-height: 28px; border-color: transparent; background: none; }
+.code button:hover { background: var(--raise); }
+pre { margin: 0; padding: 12px 13px; overflow-x: auto; line-height: 1.65; tab-size: 2; }
+
+dialog { width: min(740px, calc(100vw - 24px)); max-height: 92vh; overflow: auto; background: var(--card); color: var(--ink); border: 1px solid var(--edge); border-radius: 14px; padding: 24px; box-shadow: 0 24px 70px rgb(0 0 0 / .4); }
+dialog.sm { width: min(460px, calc(100vw - 24px)); }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+#cmd { width: min(560px, calc(100vw - 24px)); margin-top: 12vh; padding: 8px; }
+#cmd input { min-height: 44px; border-color: transparent; background: none; font-size: 15px; outline: none; }
+#cmd ul { max-height: 50vh; margin: 4px 0 0; padding: 6px 0 0; overflow: auto; list-style: none; border-top: 1px solid var(--line); }
+#cmd li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+#cmd li[aria-selected=true] { background: var(--raise); }
+#cmd li span { margin-left: auto; }
+form { display: grid; gap: 16px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.models { display: grid; gap: 6px; margin: 6px 0 10px; }
+.models > div { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px 76px 38px; gap: 6px; }
+.models input { padding: 5px 9px; }
+.models button { padding: 0; }
+.checks { max-height: 230px; overflow: auto; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+@media (max-width: 1040px) {
+  .stats { grid-template-columns: repeat(5, 1fr); }
+  .stats > div { padding-inline: 14px; }
+  .big { font-size: 21px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .guide { grid-template-columns: minmax(0, 1fr); }
+  .guide > .panel:last-child { position: static; order: -1; }
+}
+/* a narrow window keeps the menu as a rail with labels */
+@media (max-width: 900px) {
+  body { grid-template-columns: 90px minmax(0, 1fr); }
+  aside { padding: 12px 0 12px 8px; }
+  .logo { justify-content: center; padding: 0 0 12px; font-size: 0; gap: 0; }
+  #find { justify-content: center; margin-bottom: 8px; }
+  #find span, #find kbd, nav small, .run, #base { display: none; }
+  nav div { padding-bottom: 2px; }
+  nav button { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 0 2px; font-size: 12px; }
+  main { padding: 16px 18px 56px; }
+}
+@media (max-width: 640px) {
+  body { display: block; }
+  aside { z-index: 2; height: auto; flex-direction: row; gap: 6px; padding: 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .logo, #find { display: none; }
+  nav { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  nav div { display: flex; padding: 0; }
+  nav button { min-width: 74px; min-height: 48px; }
+  .foot { margin: 0; align-content: center; }
+  main { padding: 16px 14px 56px; }
+  .start { grid-template-columns: minmax(0, 1fr); }
+  .start > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats > div { border-top: 1px solid var(--line); }
+  .stats > div:first-child { grid-column: 1 / -1; border-top: 0; }
+  .stats > div:nth-child(even) { border-left: 0; }
+  .node .tile { display: none; }
+  .node { padding: 0 9px; }
+  .hub { width: 58px; padding: 7px; }
+  .hub span { display: none; }
+  .pick { grid-template-columns: minmax(0, 1fr); }
+  .field { grid-template-columns: minmax(0, 1fr) auto; }
+  .field > :first-child { grid-column: 1 / -1; }
+  .line { flex-wrap: wrap; }
+  .line > .who { flex-basis: 150px; }
+  .keys .line { grid-template-columns: minmax(0, 1fr) auto 40px; }
+  .keys .line > :nth-child(2) { grid-area: 2 / 1 / 3 / 4; }
+  .sub, .note:not(:empty) { margin-left: 0; }
+  .models > div { grid-template-columns: repeat(3, 1fr) 38px; }
+  .models > div > :first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .pop { animation-timing-function: steps(1); } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><span class="mark" id="mark"></span>Lajur</div>
+  <button type="button" id="find"></button>
+  <nav id="tabs" aria-label="Menu"></nav>
+  <div class="foot"><p class="run" id="run" role="status"></p><div class="bar"><button type="button" id="base">Salin Base URL</button><button type="button" id="theme"></button></div></div>
+</aside>
+<main><div class="head" id="head"></div><div id="page"></div></main>
+<dialog id="dlg"></dialog>
+<dialog id="ask" class="sm"></dialog>
+<dialog id="cmd" aria-label="Cari cepat"></dialog>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+// All text goes in as text nodes, so names coming from providers can never run as HTML.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el) el[k] = v; else if (v != null) el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false).map((x) => (x instanceof Node ? x : String(x))));
+  return el;
+}
+const ICONS = {
+  logo: "M3 6h4c6 0 5 6 9 6h5M3 12h18M3 18h4c6 0 5-6 9-6", pantau: "M4 20V11M10 20V4M16 20v-7M21 20H2", riwayat: "M4 5h16M4 10h16M4 15h10M4 20h7",
+  provider: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01", rute: "M5 5.5h.01M5 18.5h.01M19 12h.01M7.5 5.5H9c4 0 3 6.500 7 6.500M7.500 18.500H9c4 0 3-6.500 7-6.500",
+  aplikasi: "M3 5h18v14H3zM7 9.500l3 2.500-3 2.500M13 15h4", api: "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l8-8M15.500 7.500l3 3", plus: "M12 5v14M5 12h14",
+  cari: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.500 4.500", balik: "M15 5l-7 7 7 7",
+  light: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5", dark: "M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z",
+};
+const NS = "http://www.w3.org/2000/svg";
+function icon(name) {
+  const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name]); s.append(p);
+  return s;
+}
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/" + path, { method, headers: { "x-lajur": "1", "content-type": "application/json" }, body: body && JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || "Gagal");
+  return j;
+}
+const num = (n) => (n || 0).toLocaleString("id-ID");
+const short = (n) => (n >= 1e6 ? (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt" : n >= 1e4 ? Math.round(n / 1e3).toLocaleString("id-ID") + " rb" : num(n));
+const usd = (n) => (n == null ? "tanpa harga" : "$" + n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: n && n < 1 ? 4 : 2 }));
+const secs = (ms) => (ms == null ? "" : ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " dtk");
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%";
+const maskKey = (k) => k.slice(0, 12) + "…" + k.slice(-4);
+const STRATEGY = { belajar: "Belajar, menyesuaikan dari reaksimu", pintar: "Pintar, pilih model sesuai berat tugas", urut: "Urut, pindah kalau gagal", cepat: "Tercepat, pilih jeda paling rendah", bagi: "Bagi rata, bergiliran" };
+const EFFORT = { "": "Ikut aplikasi", auto: "Otomatis sesuai berat tugas", low: "Rendah", medium: "Sedang", high: "Tinggi", max: "Maksimal" };
+const STATUS = { ok: ["Berhasil", "ok"], gagal: ["Gagal", "fail"], batal: ["Dibatalkan", "dim"], putus: ["Terputus", "fail"] };
+const TABS = {
+  pantau: ["Pemantauan", "Jalur dan biaya permintaanmu"], riwayat: ["Riwayat", "Permintaan terakhir dan biaya per model"],
+  provider: ["Provider", "Layanan AI dan model yang kamu nyalakan"], rute: ["Rute", "Satu nama untuk beberapa model"],
+  api: ["API", "Base URL dan API key untuk dipakai di program apa pun"], aplikasi: ["Aplikasi", "Cara memakai Lajur di program lain"],
+};
+const GROUPS = { Lihat: ["pantau", "riwayat"], Atur: ["provider", "rute"], Pakai: ["api", "aplikasi"] };
+const RANGE = [[1, "Hari ini"], [7, "7 hari"], [30, "30 hari"], [3650, "Semua"]];
+const fromHash = () => { const k = location.hash.slice(1).split("/")[0]; return TABS[k] ? k : null; };
+let tab = fromHash() || "pantau", days = 1, state = null, tools = [], active = [], monitor = null, keyUse = [];
+const open = new Set(), demo = { key: "", model: "" };
+
+const btn = (label, onclick, className = "") => h("button", { type: "button", className, onclick }, label);
+const add = (label, onclick) => h("button", { type: "button", className: "main", onclick }, icon("plus"), label);
+const go = (k) => { if (location.hash.slice(1) === k) { drawTabs(); refresh(); } else location.hash = k; }; // the rest happens on hashchange
+function drawTabs() {
+  $("tabs").replaceChildren(...Object.entries(GROUPS).map(([g, list]) => h("div", { role: "group", "aria-label": g }, h("small", null, g),
+    list.map((k) => h("button", { type: "button", "aria-current": k === tab ? "page" : null, onclick: () => go(k) }, icon(k), TABS[k][0])))));
+  document.querySelector("nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+// The colour belongs to the provider: by its place in the list, grey from the ninth on.
+const hue = (name) => { const i = state?.providers.findIndex((p) => p.name === name) ?? -1; return i >= 0 && i < 8 ? `var(--s${i + 1})` : "var(--s0)"; };
+function tile(name, small) {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/), text = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2);
+  return h("div", { className: "tile" + (small ? " s" : ""), style: `--c:${hue(name)}`, "aria-hidden": "true" }, text.toUpperCase());
+}
+// Small question box; resolves to true only when the action button is pressed.
+function ask(title, text, action, danger) {
+  return new Promise((ok) => {
+    const d = $("ask"), end = (v) => { d.onclose = null; d.close(); ok(v); };
+    d.onclose = () => ok(false);
+    d.replaceChildren(h("div", { style: "display:grid;gap:14px" }, h("h2", null, title), text && h("p", { className: "dim" }, text),
+      h("div", { className: "bar" }, action && btn(action, () => end(true), danger ? "bad" : "main"), btn(action ? "Batal" : "Tutup", () => end(false)))));
+    d.showModal();
+  });
+}
+const oops = (e) => ask("Belum berhasil", e.message);
+function toggle(on, label, change) {
+  return h("button", { type: "button", className: "switch", role: "switch", "aria-checked": String(on), "aria-label": label, "data-k": "s" + label, onclick: async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { if ((await change(!on)) !== false) await refresh(); } catch (x) { oops(x); }
+    b.disabled = false;
+  } });
+}
+const section = (...k) => h("section", null, ...k);
+const heading = (t, ...acts) => h("div", { className: "bar" }, h("h2", null, t), ...acts);
+const empty = (text, action) => h("div", { className: "panel empty" }, h("p", null, text), action);
+const th = (t, c = "") => h("th", { className: c }, t);
+const td = (c, ...k) => h("td", { className: c }, ...k);
+const table = (head, rows) => h("div", { className: "panel wrap" }, h("table", null, h("thead", null, h("tr", null, head)), h("tbody", null, rows)));
+function copy(text) {
+  return async (e) => { const b = e.currentTarget, old = b.textContent; try { await navigator.clipboard.writeText(text); b.textContent = "Tersalin"; } catch { b.textContent = "Gagal menyalin"; } setTimeout(() => { b.textContent = old; }, 1200); };
+}
+const ranges = () => h("div", { className: "seg push" }, RANGE.map(([v, l]) => h("button", { type: "button", "data-k": "r" + v, "aria-pressed": String(v === days), onclick: () => { days = v; refresh(); } }, l)));
+
+// ---- Pemantauan ----
+
+// The page is built once and then updated in place, so a refresh never restarts what is moving.
+let board = null;
+const inkOf = (css) => { const p = h("i", { style: `color:${css}` }); document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+
+// The live map. SVG draws the lanes, a canvas on top draws the traffic: requests go out in yellow, and once
+// the provider answers, the reply comes back in that provider's colour, denser when tokens come faster.
+function trafficMap() {
+  const svg = document.createElementNS(NS, "svg"), canvas = h("canvas"), hubText = h("span"), hub = h("div", { className: "hub" }, h("div", { className: "mark" }, icon("logo")), hubText);
+  const el = h("div", { className: "panel map" }, svg, canvas, hub), ctx = canvas.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), nodes = new Map(), lanes = new Map(), bits = [], rings = [];
+  let flows = [], live = [], raf = 0, last = 0, W = 0, H = 0, colours = {};
+  svg.setAttribute("aria-hidden", "true"); canvas.setAttribute("aria-hidden", "true");
+  const providerOf = (to) => state.providers.find((p) => to?.toLowerCase().startsWith(p.prefix.toLowerCase() + "/"))?.name;
+
+  function sides() {
+    const side = (k, names) => {
+      const m = new Map(names.map((n) => [n, { name: n, n: 0, ok: 0, live: [] }])), at = (n) => m.get(n) || m.set(n, { name: n, n: 0, ok: 0, live: [] }).get(n);
+      for (const f of flows) if (f[k]) { at(f[k]).n += f.n; at(f[k]).ok += f.ok; }
+      for (const a of live) { const n = k === "provider" ? providerOf(a.to) : a.requested; if (n) at(n).live.push(a); }
+      const all = [...m.values()].sort((a, b) => b.n - a.n), keep = all.filter((x) => x.live.length).slice(0, 6);
+      for (const x of all) if (keep.length < 6 && !keep.includes(x)) keep.push(x);
+      return keep.sort((a, b) => all.indexOf(a) - all.indexOf(b));
+    };
+    return [side("requested", state.routes.map((r) => r.name)), side("provider", state.providers.map((p) => p.name))];
+  }
+  function layout() {
+    const [left, right] = sides(), rows = Math.max(left.length, right.length, 3), w = el.clientWidth;
+    if (!w) return;
+    H = rows * 62 + 36; W = w;
+    el.style.height = H + "px"; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const dpr = devicePixelRatio || 1; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const small = W < 560, pad = small ? 10 : 20, nw = small ? Math.min(112, W * .31) : Math.min(230, W * .25), hw = small ? 29 : 58;
+    const most = Math.max(...left.map((x) => x.n), ...right.map((x) => x.n), 1), seen = new Set();
+    const place = (list, own) => list.forEach((x, i) => {
+      const id = (own ? "p:" : "r:") + x.name, y = H / 2 + (i - (list.length - 1) / 2) * 62, p = own && state.providers.find((q) => q.name === x.name);
+      seen.add(id);
+      let n = nodes.get(id);
+      if (!n) { n = h("div", { className: "node", title: x.name }, own ? tile(x.name, true) : h("div", { className: "tile s" }, icon("rute")), h("div", null, h("strong", null, x.name), h("span"))); nodes.set(id, n); el.append(n); }
+      n.style.width = nw + "px"; n.style.transform = `translate(${own ? W - pad - nw : pad}px, ${y - 24}px)`;
+      const out = x.live.reduce((a, b) => a + (b.out || 0), 0);
+      n.className = "node" + (x.live.length ? " live" : "") + (p && !p.enabled ? " off" : "");
+      n.querySelector("span").textContent = x.live.length ? (out ? `${num(out)} token` : own ? "menunggu jawaban" : "mengirim") : p && !p.enabled ? "OFF" : p && p.resting.length ? "baru saja gagal" : x.n ? `${num(x.n)} permintaan` : "belum dipakai";
+      const a = own ? [W / 2 + hw, H / 2] : [pad + nw, y], b = own ? [W - pad - nw, y] : [W / 2 - hw, H / 2], mid = (a[0] + b[0]) / 2;
+      let l = lanes.get(id);
+      if (!l) { l = { path: document.createElementNS(NS, "path") }; lanes.set(id, l); svg.append(l.path); }
+      l.pts = [a, [mid, a[1]], [mid, b[1]], b];
+      l.path.setAttribute("d", `M${a}C${mid} ${a[1]} ${mid} ${b[1]} ${b}`);
+      l.path.setAttribute("stroke-width", x.n ? 1.5 + 4 * Math.sqrt(x.n / most) : 1.5);
+      l.path.setAttribute("class", !x.n ? "idle" : !x.ok ? "broken" : "");
+      l.path.style.stroke = own && x.ok ? `color-mix(in srgb, ${hue(x.name)} 65%, var(--card))` : "";
+    });
+    place(left, false); place(right, true);
+    for (const [id, n] of nodes) if (!seen.has(id)) { n.remove(); nodes.delete(id); lanes.get(id).path.remove(); lanes.delete(id); }
+    hub.classList.toggle("live", live.length > 0);
+    hubText.textContent = live.length ? `${live.length} berjalan` : "Siap";
+    colours = { brand: inkOf("var(--live)"), ...Object.fromEntries(state.providers.map((p) => [p.name, inkOf(hue(p.name))])) };
+  }
+  const at = ([a, b, c, d], t) => { const u = 1 - t; return [0, 1].map((i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
+  const ease = (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  function frame(now) {
+    const dt = Math.min(now - last, 60) / 1000; last = now;
+    for (const a of live) {
+      const p = providerOf(a.to), back = a.phase === "jawab", speed = Math.max(0, (a.out || 0) - (a.was || 0));
+      a.wait = (a.wait ?? 0) - dt;
+      if (a.wait > 0 || !p) continue;
+      a.wait = back ? Math.max(.09, .3 - speed / 300) : .42; a.was = a.out;
+      const route = back ? ["p:" + p, "r:" + a.requested] : ["r:" + a.requested, "p:" + p];
+      bits.push({ route, back, leg: 0, t: 0, colour: back ? colours[p] : colours.brand, size: back ? 2.2 : 2.8 });
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i]; r.t += dt * 1.5; if (r.t >= 1) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = (1 - r.t) * .5; ctx.strokeStyle = r.colour; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(r.x - r.w - r.t * 13, r.y - r.h - r.t * 13, 2 * (r.w + r.t * 13), 2 * (r.h + r.t * 13), 14 + r.t * 9); ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const b = bits[i], lane = lanes.get(b.route[b.leg]);
+      b.t += dt * 1.55;
+      if (!lane) { bits.splice(i, 1); continue; }
+      if (b.t >= 1) {
+        if (b.leg === 0) { b.leg = 1; b.t = 0; if (!b.back && rings.length < 6) rings.push({ x: W / 2, y: H / 2, w: hub.offsetWidth / 2, h: hub.offsetHeight / 2, t: 0, colour: b.colour }); } else bits.splice(i, 1);
+        continue;
+      }
+      // the tail: short strokes that get thinner and fainter
+      ctx.strokeStyle = b.colour;
+      for (let k = 0; k < 12; k++) {
+        const t1 = Math.max(0, b.t - k * .012), t2 = Math.max(0, b.t - (k + 1.15) * .012), dir = (t) => (b.back ? 1 - ease(t) : ease(t));
+        const p1 = at(lane.pts, dir(t1)), p2 = at(lane.pts, dir(t2));
+        ctx.globalAlpha = (1 - k / 12) ** 1.4 * Math.min(1, b.t * 9, (1 - b.t) * 9); ctx.lineWidth = b.size * 2 * (1 - k / 18); if (!k) { ctx.fillStyle = b.colour; ctx.beginPath(); ctx.arc(...p1, b.size, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    raf = live.length || bits.length || rings.length ? requestAnimationFrame(frame) : 0;
+  }
+  const run = () => { if (!raf && !calm.matches && live.length) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function finish(d) {
+    const p = providerOf(d.to), n = nodes.get("p:" + p);
+    if (!n) return;
+    const box = [n.offsetWidth / 2, 24], m = new DOMMatrix(n.style.transform), ok = d.status === "ok";
+    const text = ok ? [secs(d.ms), d.cost != null && usd(d.cost)].filter(Boolean).join(", ") : d.status === "gagal" ? "Gagal" : "Terputus";
+    n.pop?.remove();
+    const pop = n.pop = h("div", { className: "pop " + (ok ? "" : "fail") }, text);
+    el.append(pop); pop.style.transform = `translate(${m.e + box[0] - pop.offsetWidth / 2}px, ${m.f - 15}px)`;
+    pop.onanimationend = () => pop.remove();
+    if (!calm.matches) { rings.push({ x: m.e + box[0], y: m.f + box[1], w: box[0], h: box[1], t: 0, colour: inkOf(ok ? "var(--good)" : "var(--bad)") }); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  }
+  new ResizeObserver(() => { if (Math.abs(el.clientWidth - W) > 1) layout(); }).observe(el);
+  return {
+    el, layout,
+    data(f) { flows = f; layout(); },
+    traffic(now, done) { live = now.map((a) => Object.assign(live.find((x) => x.id === a.id) || {}, a)); layout(); new Map(done.map((d) => [providerOf(d.to), d])).forEach(finish); run(); },
+  };
+}
+
+const METRIC = { biaya: ["Biaya", "cost", usd], permintaan: ["Permintaan", "n", num], token: ["Token", "tok", short] };
+let metric = "biaya";
+function drawPlot(series) {
+  const [, field, show] = METRIC[metric], today = new Date(), slots = [];
+  const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (days === 1) for (let i = 0; i < 24; i++) slots.push([`${key(today)} ${String(i).padStart(2, "0")}`, `${String(i).padStart(2, "0")}.00`]);
+  else if (days <= 30) for (let i = days - 1; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); slots.push([key(d), d.toLocaleDateString("id-ID", { day: "numeric", month: "short" })]); }
+  else for (const s of series) slots.push([s.k, new Date(s.k + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit" })]);
+  const got = new Map(series.map((s) => [s.k, s])), max = Math.max(...series.map((s) => s[field]), 0);
+  if (!max) return h("div", { className: "empty" }, h("p", null, metric === "biaya" ? "Belum ada biaya pada rentang ini." : "Belum ada permintaan pada rentang ini."));
+  const step = 10 ** Math.floor(Math.log10(max)), top = [1, 2, 2.5, 5, 10].map((m) => m * step).find((v) => v >= max);
+  const box = h("div", { className: "plot", role: "img", "aria-label": `${METRIC[metric][0]} per ${days === 1 ? "jam" : "hari"}, tertinggi ${show(max)}` });
+  const paint = () => {
+    const w = box.clientWidth, H = box.clientHeight, L = 58, B = 24, ph = H - B - 8, svg = document.createElementNS(NS, "svg"), bw = (w - L) / slots.length, wide = Math.max(2, Math.min(28, bw - 2));
+    if (!w) return;
+    const put = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; svg.append(n); return n; };
+    for (const f of [0, .5, 1]) { const y = 8 + ph * (1 - f); put("line", { x1: L, x2: w, y1: y, y2: y }); put("text", { x: L - 10, y: y + 4, "text-anchor": "end" }, metric === "permintaan" && top * f % 1 ? "" : show(top * f)); }
+    const every = Math.ceil(slots.length / Math.max(2, Math.floor((w - L) / 74)));
+    const tip = h("div", { className: "tip", hidden: true });
+    slots.forEach(([k, label], i) => {
+      const v = got.get(k)?.[field] || 0, x = L + i * bw + (bw - wide) / 2, hh = v ? Math.max(3, ph * v / top) : 0, r = Math.min(4, wide / 2, hh);
+      const bar = hh && put("path", { d: `M${x} ${8 + ph}v${-(hh - r)}q0 ${-r} ${r} ${-r}h${wide - 2 * r}q${r} 0 ${r} ${r}v${hh - r}z` });
+      if (i % every === 0) put("text", { x: L + i * bw + bw / 2, y: H - 4, "text-anchor": "middle" }, label);
+      const hit = put("rect", { x: L + i * bw, y: 0, width: bw, height: H - B, fill: "transparent" });
+      hit.addEventListener("pointerenter", () => { if (bar) bar.setAttribute("class", "hot"); tip.replaceChildren(h("b", null, show(v)), label); tip.hidden = false; const tx = Math.min(Math.max(L + i * bw + bw / 2 - tip.offsetWidth / 2, 0), w - tip.offsetWidth); tip.style.left = tx + "px"; tip.style.top = Math.max(0, 8 + ph - hh - 54) + "px"; });
+      hit.addEventListener("pointerleave", () => { if (bar) bar.removeAttribute("class"); tip.hidden = true; });
+    });
+    box.replaceChildren(svg, tip);
+  };
+  new ResizeObserver(paint).observe(box);
+  return box;
+}
+const ago = (ts) => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? "baru saja" : s < 3600 ? `${Math.floor(s / 60)} mnt lalu` : s < 86400 ? `${Math.floor(s / 3600)} jam lalu` : new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short" }); };
+
+function drawMonitor([u, log]) {
+  const t = u.total, b = u.before, when = days === 1 ? "kemarin" : `${days} hari sebelumnya`;
+  if (!board) { board = { map: trafficMap(), top: h("div"), stats: h("div", { className: "panel stats" }), chart: h("div", { className: "panel" }), feed: h("div", { className: "panel" }) }; board.all = [board.top, board.map.el, board.stats, h("div", { className: "split" }, board.chart, board.feed)]; }
+  const change = (now, was) => (!b?.n || !was ? null : Math.round((now / was - 1) * 100));
+  const against = (now, was) => { const c = change(now, was); return c == null ? "" : c >= 200 ? `${num(Math.round(now / was))}x ${when}` : c === 0 ? `sama dengan ${when}` : `${c > 0 ? "naik" : "turun"} ${num(Math.abs(c))}% dari ${when}`; };
+  const stat = (label, value, note, title = "") => h("div", { title }, h("span", { className: "dim" }, label), h("b", { className: "big" }, value), h("span", { className: "dim" }, note));
+  const anyModel = state.providers.some((p) => p.enabled && p.models.some((m) => m.on !== false)), used = t.n > 0 || log.length > 0;
+  const step = (done, title, text, label, to) => h("div", null, h("h3", null, title), h("p", { className: "dim" }, text), done ? h("span", { className: "state ok" }, "Selesai") : btn(label, to, "small"));
+  board.top.replaceChildren(...(used ? [] : [h("div", { className: "panel start", style: "margin-bottom:14px" },
+    step(state.providers.length > 0, "1. Tambah provider", "Isi Base URL dan API key dari layanan AI milikmu.", "Tambah provider", () => { go("provider"); setTimeout(() => editProvider(), 200); }),
+    step(anyModel, "2. Nyalakan model", "Hanya model yang ON yang bisa dipakai aplikasi lain.", "Buka Provider", () => go("provider")),
+    step(false, "3. Sambungkan aplikasi", "Pilih aplikasinya, lalu ikuti langkahnya.", "Lihat aplikasi", () => go("aplikasi")))]));
+  board.stats.replaceChildren(
+    stat("Estimasi biaya", usd(t.cost), t.unpriced ? `${num(t.unpriced)} permintaan tanpa harga` : against(t.cost, b?.cost), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
+    stat("Permintaan", num(t.n), against(t.n, b?.n), days === 1 ? "Dibandingkan sampai jam yang sama kemarin" : ""),
+    stat("Berhasil", t.n ? pct(t.ok, t.n) : "0", !t.n ? "" : t.n === t.ok ? "semua selesai" : `${num(t.n - t.ok)} tidak selesai`),
+    stat("Token", short(t.tin + t.tout), t.tin ? `${pct(t.cached, t.tin)} dari cache` : ""),
+    stat("Jeda awal", t.ttft == null ? "0" : secs(t.ttft), t.ttft == null ? "" : "rata-rata"));
+  board.chart.replaceChildren(h("div", { className: "bar" }, h("h2", null, `${METRIC[metric][0]} per ${days === 1 ? "jam" : "hari"}`), h("div", { className: "seg push" }, Object.entries(METRIC).map(([k, [l]]) => h("button", { type: "button", "data-k": "c" + k, "aria-pressed": String(k === metric), onclick: () => { metric = k; draw(); } }, l)))), drawPlot(u.series));
+  board.feed.replaceChildren(h("div", { className: "bar", style: "min-height:36px" }, h("h2", null, "Permintaan terbaru"), log.length > 0 && btn("Semua", () => go("riwayat"), "small push")),
+    log.length ? h("ul", { className: "feed" }, log.slice(0, 5).map((r) => { const bad = r.status === "gagal" || r.status === "putus", last = r.attempts.at(-1);
+      return h("li", null, h("strong", { title: r.requested }, r.requested), h("span", { className: "r" + (bad ? " fail" : "") }, bad ? STATUS[r.status][0] : r.status === "batal" ? "Dibatalkan" : secs(r.ms)), h("span", null, last?.to || r.model || ""), h("span", { className: "r" }, ago(r.ts))); })) : h("div", { className: "empty" }, h("p", null, "Permintaan dari aplikasimu muncul di sini.")));
+  return board.all;
+}
+
+// ---- Riwayat ----
+
+function hops(r) {
+  if (!r.attempts.length) return h("div", { className: "hop" }, [r.provider, r.model].filter(Boolean).join(" / "));
+  return r.attempts.map((a) => h("div", { className: "hop" + (a.error ? " err" : "") }, `${a.to} (${a.status}, ${secs(a.ms)})`, a.error && h("div", { className: "dim" }, a.error)));
+}
+const clientName = (id) => (id ? state.clients.find((c) => c.id === id)?.name || "key yang sudah dihapus" : "");
+function drawHistory([u, log]) {
+  const when = (ts) => new Date(ts).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return [
+    section(heading("Biaya per model"), u.models.length ? table([th("Model"), th("Provider"), th("Est. biaya", "num"), th("Permintaan", "num"), th("Masuk", "num"), th("Keluar", "num"), th("Jeda awal", "num")],
+      u.models.map((m) => h("tr", null, td("hop", m.model), td("", m.provider), td("num", usd(m.ok && m.unpriced === m.ok ? null : m.cost)), td("num", num(m.n)), td("num", short(m.tin)), td("num", short(m.tout)), td("num", secs(m.ttft))))) : empty("Belum ada permintaan pada rentang ini. Pilih rentang lain di atas.")),
+    section(heading("Permintaan terakhir"), log.length ? table([th("Hasil"), th("Diminta"), th("Rute yang dilewati"), th("Token", "num"), th("Est. biaya", "num"), th("Lama", "num"), th("Waktu", "num")],
+      log.map((r) => { const [label, cls] = STATUS[r.status] || [r.status, ""], by = [clientName(r.client), r.note].filter(Boolean).join(", "); return h("tr", null, td(cls, label), td("hop", r.requested, by && h("div", { className: "dim" }, by)), td("", hops(r)), td("num", (r.est ? "± " : "") + short(r.tin) + " / " + short(r.tout)), td("num", r.provider ? usd(r.cost) : ""), td("num", secs(r.ms)), td("num", when(r.ts))); })) : empty("Belum ada permintaan. Nyalakan satu aplikasi, atau pakai Base URL di menu API.", btn("Buka API", () => go("api"), "main"))),
+  ];
+}
+
+// ---- Provider ----
+
+function providerRow(p) {
+  const on = p.models.filter((m) => m.on !== false).length, shown = open.has(p.id), rest = p.enabled && p.resting.length > 0;
+  const out = h("p", { role: "status", className: "note" });
+  const say = (cls, text) => { out.className = "note " + cls; out.textContent = text; };
+  const test = async (e) => {
+    const b = e.currentTarget; b.disabled = true; say("dim", "Mengirim satu pesan pendek…");
+    try { const r = await api(`provider/${p.id}/test`, "POST", {}); say(r.ok ? "ok" : "err", r.ok ? `${r.model} menjawab dalam ${secs(r.ms)}` : `${r.model} gagal (${r.status || "tidak tersambung"}): ${r.error}`); }
+    catch (x) { say("err", x.message); }
+    b.disabled = false;
+  };
+  const price = (m) => (m.in == null || m.out == null ? "tanpa harga" : `${usd(m.in)} masuk, ${usd(m.out)} keluar`);
+  return h("div", { className: "item" + (p.enabled ? "" : " off") },
+    h("div", { className: "line" }, tile(p.name),
+      h("div", { className: "who" }, h("h3", { title: p.name }, p.name), h("code", { className: "dim" }, new URL(p.baseUrl).host)),
+      rest && h("span", { className: "state warn" }, "Istirahat"),
+      h("div", { className: "bar" }, h("button", { type: "button", className: "small", "data-k": "o" + p.id, "aria-expanded": String(shown), onclick: () => { shown ? open.delete(p.id) : open.add(p.id); draw(); } }, `${on} dari ${p.models.length} model ON`), btn("Uji", test, "small"), btn("Ubah", () => editProvider(p), "small")),
+      toggle(p.enabled, `Pakai ${p.name}`, (v) => api(`provider/${p.id}/switch`, "POST", { on: v }))),
+    out,
+    rest && h("p", { className: "warn note" }, "Baru saja gagal: " + p.resting.map((r) => (r.model === "*" ? "satu API key" : r.model)).join(", ")),
+    shown && h("div", { className: "sub" }, p.models.length ? p.models.map((m) => h("div", null, h("code", null, `${p.prefix}/${m.id}`), h("span", { className: "dim" }, price(m)),
+      toggle(m.on !== false, `Pakai model ${p.prefix}/${m.id}`, (v) => api(`provider/${p.id}/model`, "POST", { model: m.id, on: v })))) : h("div", null, h("span", { className: "dim" }, "Belum ada model. Tambahkan lewat tombol Ubah."))));
+}
+const drawProviders = () => [state.providers.length ? h("div", { className: "panel" }, state.providers.map(providerRow)) : empty("Belum ada provider. Siapkan Base URL dan API key dari layanan AI yang kamu pakai.", add("Tambah provider", () => editProvider()))];
+
+// ---- Rute ----
+
+function learnBox(r) {
+  const forget = async () => { if (await ask("Lupakan pelajaran rute ini?", "Penilaian semua model di rute ini kembali ke awal, termasuk di rute lain yang memakai model yang sama.", "Lupakan", true)) { await api(`route/${encodeURIComponent(r.name)}/forget`, "POST", {}).catch(oops); refresh(); } };
+  return h("div", { className: "learn" }, h("table", null, h("thead", null, h("tr", null, th("Tugas"), th("Mulai dari"), th("Cocok", "num"), th("Dikeluhkan", "num"))),
+    h("tbody", null, r.learned.map((l) => h("tr", null, td("", l.level), td("hop", h("code", null, l.pick || "tidak ada model ON")), td("num", num(l.good)), td("num", num(l.bad)))))),
+    r.learned.some((l) => l.good + l.bad) && btn("Lupakan", forget, "small"));
+}
+const drawRoutes = () => [
+  state.routes.length ? h("div", { className: "routes" }, state.routes.map((r) => h("div", { className: "panel route" },
+    h("div", { className: "line" }, h("div", { className: "who" }, h("h2", null, r.name), h("p", { className: "dim" }, STRATEGY[r.strategy])), btn("Ubah", () => editRoute(r), "small")),
+    h("ol", { className: "stops" }, r.targets.map((t) => h("li", { title: t }, tile(state.providers.find((p) => t.startsWith(p.prefix + "/"))?.name || t, true), h("code", null, t)))),
+    h("p", { className: "dim" }, `Penalaran: ${EFFORT[r.effort || ""].toLowerCase()}`), r.learned && learnBox(r)))) : empty("Belum ada rute. Isi model terkuat di atas dan model ringan di bawah, lalu pilih cara Belajar.", add("Tambah rute", () => editRoute())),
+  h("p", { className: "dim", style: "max-width:75ch;margin-top:18px" }, "Kalau satu tujuan gagal, permintaan pindah sendiri ke tujuan berikutnya. Rute bernama * menangkap semua nama yang tidak dikenal."),
+];
+
+// ---- API ----
+
+function keyRow(c) {
+  const use = keyUse.find((x) => x.id === c.id), builtin = !c.id;
+  const rotate = async () => { if (await ask("Ganti API key bawaan?", "Aplikasi yang ON ikut diperbarui. Program lain yang memakai key ini harus kamu isi ulang.", "Ganti")) { await api("key", "POST", {}).catch(oops); refresh(); } };
+  return h("div", { className: "item" + (c.on ? "" : " off") }, h("div", { className: "line" },
+    h("div", { className: "who" }, h("h3", null, c.name), h("code", { className: "dim" }, maskKey(c.key))),
+    h("div", { className: "who" }, h("div", null, builtin ? "Dipakai menu Aplikasi" : c.models.length ? `Hanya ${c.models.length} model` : "Semua model ON"), h("div", { className: "dim" }, use ? `${num(use.n)} permintaan, ${usd(use.cost)} dalam 30 hari` : "Belum dipakai 30 hari ini")),
+    h("div", { className: "bar" }, btn("Salin", copy(c.key), "small"), builtin ? btn("Ganti", rotate, "small") : btn("Ubah", () => editKey(c), "small")),
+    builtin ? h("span", { className: "state ok" }, "ON") : toggle(c.on, `Pakai API key ${c.name}`, (on) => api(`client/${c.id}/switch`, "POST", { on }))));
+}
+function drawApi() {
+  const url = `http://127.0.0.1:${state.port}`, keys = [{ id: "", name: "Bawaan", key: state.key, on: true, models: [] }, ...state.clients];
+  const row = (label, text) => h("div", { className: "field" }, h("span", { className: "dim" }, label), h("code", null, text), btn("Salin", copy(text), "small"));
+  const d = pickDemo();
+  return [
+    section(heading("Base URL"), h("div", { className: "panel pad" }, row("OpenAI", url + "/v1"), row("Anthropic", url)), h("p", { className: "dim", style: "margin-top:10px" }, "Isi Base URL dan API key di program lain. Hanya bisa dibuka dari laptop ini.")),
+    section(heading("API key", h("span", { className: "push" }), add("Buat API key", () => editKey())), h("div", { className: "panel keys" }, keys.map(keyRow))),
+    section(heading("Coba sekarang", btn(`Cara pakai di ${guides.length} aplikasi`, () => go("aplikasi"), "small push")), h("div", { className: "panel pad two" }, ...demoFields(d), d.model && testBox(d))),
+    state.names.length > 0 && section(heading("Model yang bisa dipanggil", h("span", { className: "dim" }, "Program yang bisa membaca daftar model akan menampilkan nama-nama ini.")), h("div", { className: "panel" }, state.names.map((n) => h("div", { className: "item line", style: "padding-block:8px" }, h("code", { className: "who" }, n), state.routes.some((r) => r.name === n) && h("span", { className: "dim" }, "rute"), btn("Salin", copy(n), "small"))))),
+    section(h("div", { className: "panel pad line" }, h("div", { className: "who" }, h("h3", null, "Hemat token"), h("p", { className: "dim" }, "Melipat baris yang berulang pada keluaran alat sebelum dikirim.")), toggle(state.saver, "Hemat token", (on) => api("saver", "POST", { on })))),
+  ].filter(Boolean);
+}
+function editKey(c) {
+  const name = h("input", { value: c?.name || "", required: true, maxLength: 60, placeholder: "Nama program yang memakainya" }), picked = new Set(c?.models || []);
+  const names = [...new Set([...state.names, ...picked])];
+  openForm(c ? "Ubah " + c.name : "Buat API key", [h("label", null, "Nama", name),
+    h("div", null, h("span", { className: "dim" }, "Batasi ke model tertentu. Kosongkan kalau boleh semua."),
+      names.length ? h("div", { className: "checks" }, names.map((n) => h("label", { className: "row" }, h("input", { type: "checkbox", checked: picked.has(n), onchange: (e) => (e.target.checked ? picked.add(n) : picked.delete(n)) }), h("code", null, n)))) : h("p", { className: "dim" }, "Belum ada model yang ON."))],
+    async () => { const made = await api("client", "POST", { id: c?.id, name: name.value, models: [...picked] }); demo.key = made.id; return c ? null : () => showKey(made); },
+    c && (() => api("client/" + c.id, "DELETE")), c ? "Simpan" : "Buat");
+}
+function showKey(c) {
+  const url = `http://127.0.0.1:${state.port}/v1`, row = (l, t) => h("div", { className: "field" }, h("span", { className: "dim" }, l), h("code", null, t), btn("Salin", copy(t), "small"));
+  $("dlg").replaceChildren(h("div", { style: "display:grid;gap:18px" }, h("h1", null, `${c.name} siap dipakai`), h("div", null, row("Base URL", url), row("API key", c.key)), h("div", null, btn("Selesai", () => $("dlg").close(), "main"))));
+  $("dlg").showModal();
+}
+
+// ---- Aplikasi ----
+
+let guides = [], filter = "Semua", hunt = "", system = /Win/.test(navigator.platform) ? "win" : "unix", opened = false;
+const KIND = { Terminal: 1, Editor: 7, Chat: 3, Kode: 2 };
+const appTile = (g) => { const w = g.name.split(" "); return h("div", { className: "tile", style: `--c:var(--s${KIND[g.group]})`, "aria-hidden": "true" }, w[1] ? w[0][0].toUpperCase() + w[1][0].toUpperCase() : g.name[0].toUpperCase() + g.name[1]); };
+const toolOf = (g) => g.auto && tools.find((a) => a.id === g.auto);
+function appCard(g) {
+  const a = toolOf(g), [text, cls] = a?.missing ? ["Perlu dipilih ulang", "warn"] : a?.on ? ["Lewat Lajur", "ok"] : a ? [a.installed ? "Terpasang, tinggal sambungkan" : "Satu perintah", ""] : ["", ""];
+  return h("button", { type: "button", className: "app", onclick: () => { location.hash = "aplikasi/" + g.id; } }, appTile(g), h("h3", null, g.name), h("span", null, g.about), text && h("em", { className: cls }, text));
+}
+function drawTools() {
+  const id = location.hash.split("/")[1], g = guides.find((x) => x.id === id);
+  if (g) return drawGuide(g);
+  const grid = h("div", { className: "apps" }), fill = () => {
+    const q = hunt.trim().toLowerCase(), list = guides.filter((x) => (filter === "Semua" || x.group === filter) && (!q || (x.name + " " + x.about).toLowerCase().includes(q)));
+    grid.replaceChildren(...(list.length ? list.map(appCard) : [h("p", { className: "dim" }, "Tidak ada yang cocok. Program apa pun yang menerima Base URL OpenAI bisa memakai alamat di menu API.")]));
+  };
+  fill();
+  return [h("div", { className: "tools" }, h("input", { type: "search", value: hunt, placeholder: "Cari aplikasi", "aria-label": "Cari aplikasi", "data-k": "cari", oninput: (e) => { hunt = e.target.value; fill(); } }),
+    h("div", { className: "seg" }, ["Semua", ...new Set(guides.map((x) => x.group))].map((f) => h("button", { type: "button", "data-k": "f" + f, "aria-pressed": String(f === filter), onclick: () => { filter = f; draw(); } }, f)))), grid];
+}
+// What the example uses: one key and one model, shared by the API page and every guide.
+function pickDemo() {
+  const keys = [{ id: "", name: "Bawaan", key: state.key, on: true, models: [] }, ...state.clients].filter((k) => k.on), key = keys.find((k) => k.id === demo.key) || keys.at(-1);
+  const names = key.models.length ? state.names.filter((n) => key.models.includes(n)) : state.names;
+  return { keys, key, names, model: names.includes(demo.model) ? demo.model : names[0] };
+}
+function demoFields(d) {
+  const choose = (label, k, options, now) => h("label", null, label, h("select", { "data-k": "d" + k, onchange: (e) => { demo[k] = e.target.value; draw(); } }, options.map(([v, l]) => h("option", { value: v, selected: v === now }, l))));
+  return [choose("API key", "key", d.keys.map((k) => [k.id, k.name]), d.key.id), d.model ? choose("Model", "model", d.names.map((n) => [n, n]), d.model) : h("div", null, h("p", { className: "warn", style: "font-size:13px;margin-bottom:8px" }, "Belum ada model yang ON."), btn("Buka Provider", () => go("provider"), "small"))];
+}
+function testBox(d) {
+  const out = h("p", { role: "status", className: "dim" }, "Mengirim satu pesan pendek sungguhan.");
+  const test = async (e) => {
+    const b = e.currentTarget, t0 = performance.now(); b.disabled = true; out.className = "dim"; out.textContent = "Menunggu jawaban…";
+    try {
+      const r = await fetch("/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + d.key.key }, body: JSON.stringify({ model: d.model, max_tokens: 64, messages: [{ role: "user", content: "Balas dengan satu kata: siap" }] }) }), j = await r.json();
+      out.className = r.ok ? "ok" : "err"; out.textContent = r.ok ? `Tersambung dalam ${secs(performance.now() - t0)}: ${(j.choices?.[0]?.message?.content || "").trim().slice(0, 120) || "(jawaban kosong)"}` : j.error.message;
+    } catch (x) { out.className = "err"; out.textContent = x.message; }
+    b.disabled = false;
+  };
+  return h("div", { style: "display:grid;gap:8px;justify-items:start" }, btn("Uji sambungan", test, "small"), out);
+}
+const home = (f) => (!f.startsWith("~/") ? f : /Win/.test(navigator.platform) ? "%USERPROFILE%\\" + f.slice(2).replaceAll("/", "\\") : f);
+function codeBox(raw, title, d) {
+  const url = `http://127.0.0.1:${state.port}`, fill = (key) => raw.replaceAll("{URL}", url + "/v1").replaceAll("{HOST}", url).replaceAll("{KEY}", key).replaceAll("{MODEL}", d.model || "prefix/model");
+  return h("div", { className: "code" }, h("div", null, h("code", null, home(title)), btn("Salin", copy(fill(d.key.key)), "small")), h("pre", { tabIndex: 0 }, fill(maskKey(d.key.key))));
+}
+const shell = () => (system === "win" ? "PowerShell" : "Terminal");
+// The page is one path from top to bottom: choose key and model, put the settings in place, start the program.
+function drawGuide(g) {
+  const a = toolOf(g), d = pickDemo(), quote = (t) => `"${t.replace(/["$`]/g, "")}"`;
+  const choose = [h("p", null, "Pilih API key dan model"), h("div", { className: "pick" }, ...demoFields(d), h("button", { type: "button", onclick: () => editKey() }, "Buat API key baru"))];
+  let steps;
+  if (a) {
+    const same = a.on && a.model === d.model && a.client === d.key.id;
+    const put = (on) => api("apps/" + a.id, "POST", { on, model: d.model, client: d.key.id });
+    const change = async (on) => (on && a.note && !(await ask(`Nyalakan ${g.name} lewat Lajur?`, a.note, "Nyalakan")) ? false : put(on));
+    steps = [choose,
+      [h("p", null, "Masukkan ke ", g.name), codeBox(`lajur sambung ${a.id}${d.key.id ? ` --key ${quote(d.key.name)}` : ""}${d.model ? ` --model ${quote(d.model)}` : ""}`, shell(), d),
+        h("div", { className: "line direct" }, h("div", { className: "who" }, h("h3", null, a.on ? "Sudah lewat Lajur" : "Atau langsung dari sini"),
+          h("p", { className: a.missing ? "warn" : "dim", style: "font-size:13px" }, a.missing === "key" ? "API key yang dipakainya sudah dihapus atau OFF. Pilih yang lain di atas." : a.missing ? `Model ${a.model} sudah tidak ada atau OFF. Pilih yang lain di atas.` : a.on ? `Memakai ${a.model}. Saat OFF, setelan aslinya dikembalikan.` : "Hasilnya sama dengan perintah di atas. Setelan lain tidak diubah.")),
+          a.on && !same && d.model && btn("Pakai pilihan di atas", () => put(true).then(refresh).catch(oops), "small"), toggle(a.on, `Lewatkan ${g.name} ke Lajur`, change)),
+        h("details", { open: opened, ontoggle: (e) => { opened = e.currentTarget.open; } }, h("summary", null, "Lihat isi setelannya"), codeBox(g.code, g.file, d))],
+      [h("p", null, g.run ? "Jalankan. Kalau sedang terbuka, tutup dan buka lagi." : "Buka ulang editornya."), g.run && codeBox(g.run, shell(), d), g.then && h("p", { className: "dim", style: "margin-top:8px" }, g.then)]];
+  } else steps = [choose, ...g.steps.map((s) => { const c = s.code ?? s[system]; return [h("p", null, s.t), c && codeBox(c, s.file || (/^\{(URL|HOST|KEY|MODEL)\}\/?$/.test(c) ? "Tempelkan" : shell()), d)]; })];
+  const both = g.steps?.some((s) => s.win) && h("div", { className: "seg push" }, [["win", "Windows"], ["unix", "Mac / Linux"]].map(([k, l]) => h("button", { type: "button", "data-k": "y" + k, "aria-pressed": String(k === system), onclick: () => { system = k; draw(); } }, l)));
+  return [h("div", { className: "guide" },
+    h("div", null, both && h("div", { className: "bar", style: "margin-bottom:10px" }, both), h("div", { className: "panel pad" }, h("ol", { className: "steps" }, steps.map((x) => h("li", null, ...x))))),
+    h("div", { className: "panel pad" }, h("h2", null, "Coba pilihan ini"), d.model && testBox(d),
+      h("p", { className: "dim" }, g.list === "auto" ? "Semua model yang ON di Lajur ikut muncul di sana." : "Nama modelnya diisi satu per satu di sana."), g.limit && h("p", { className: "warn", style: "font-size:13px" }, g.limit),
+      h("a", { href: g.docs, target: "_blank", rel: "noopener", className: "dim" }, `Dokumentasi ${g.name}`)))];
+}
+
+// ---- cari cepat (Ctrl+K) ----
+
+function openFinder() {
+  const url = `http://127.0.0.1:${state.port}`, say = (t) => () => navigator.clipboard.writeText(t);
+  const all = [...Object.entries(TABS).map(([k, [l]]) => [k, l, "Buka", () => go(k)]),
+    ["api", "Salin Base URL", url + "/v1", say(url + "/v1")], ["api", "Buat API key", "", () => { go("api"); setTimeout(() => editKey(), 200); }], ["provider", "Tambah provider", "", () => { go("provider"); setTimeout(() => editProvider(), 200); }], ["rute", "Tambah rute", "", () => { go("rute"); setTimeout(() => editRoute(), 200); }],
+    ...state.names.map((n) => ["rute", n, "Salin nama model", say(n)]), ...guides.map((g) => ["aplikasi", g.name, "Cara pakai", () => { location.hash = "aplikasi/" + g.id; }])];
+  let list = [], now = 0;
+  const ul = h("ul", { role: "listbox", id: "cmdlist" }), box = h("input", { type: "text", placeholder: "Cari halaman, model, atau aplikasi", "aria-label": "Cari", role: "combobox", "aria-controls": "cmdlist", "aria-expanded": "true" });
+  const run = (x) => { $("cmd").close(); x?.[3](); };
+  const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === now))); ul.children[now]?.scrollIntoView({ block: "nearest" }); };
+  const fill = () => { const q = box.value.trim().toLowerCase(); list = all.filter((x) => (x[1] + " " + x[2]).toLowerCase().includes(q)).slice(0, 40); now = 0; ul.replaceChildren(...(list.length ? list.map((x) => h("li", { role: "option", onclick: () => run(x) }, icon(x[0]), x[1], h("span", { className: "dim" }, x[2]))) : [h("li", null, "Tidak ada yang cocok")])); mark(); };
+  box.oninput = fill;
+  box.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); now = (now + (e.key === "ArrowDown" ? 1 : -1) + list.length) % (list.length || 1); mark(); } else if (e.key === "Enter") { e.preventDefault(); run(list[now]); } };
+  $("cmd").replaceChildren(box, ul); fill(); $("cmd").showModal(); box.focus();
+}
+
+// ---- forms ----
+
+function openForm(title, fields, onsave, ondelete, label = "Simpan") {
+  const msg = h("div", { className: "err", role: "alert" });
+  const run = async (fn) => { msg.textContent = ""; try { const after = await fn(); $("dlg").close(); await refresh(); if (typeof after === "function") after(); } catch (e) { msg.textContent = e.message; } };
+  $("dlg").replaceChildren(h("form", { onsubmit: (e) => { e.preventDefault(); run(onsave); } }, h("h1", null, title), fields, msg,
+    h("div", { className: "bar" }, h("button", { type: "submit", className: "main" }, label), btn("Batal", () => $("dlg").close()),
+      ondelete && btn("Hapus", async () => { if (await ask(title.replace(/^Ubah/, "Hapus") + "?", "Tidak bisa dikembalikan. Riwayat biayanya tetap ada.", "Hapus", true)) run(ondelete); }, "bad push"))));
+  $("dlg").showModal();
+}
+function modelRow(m = {}) {
+  const cols = [["id", "nama model", "Nama model"], ["in", "masuk", "Harga token masuk"], ["cached", "cache", "Harga token dari cache"], ["out", "keluar", "Harga token keluar"]];
+  const row = h("div", null, cols.map(([k, ph, a]) => h("input", { name: k, placeholder: ph, "aria-label": a, value: m[k] ?? "", inputMode: k === "id" ? "text" : "decimal" })),
+    h("button", { type: "button", "aria-label": "Hapus model", onclick: () => row.remove() }, "×"));
+  return row;
+}
+function editProvider(p) {
+  const f = {}, removed = new Set();
+  const field = (k, label, props, tag = "input") => h("label", null, label, (f[k] = h(tag, props)));
+  const rows = h("div", { className: "models" }, (p?.models.length ? p.models : [{}]).map(modelRow));
+  const read = () => [...rows.children].map((r) => Object.fromEntries([...r.querySelectorAll("input")].map((i) => [i.name, i.value])));
+  const info = h("span", { className: "dim", role: "status" });
+  const pull = async () => {
+    info.textContent = "Mengambil daftar model…";
+    try {
+      const have = new Set(read().map((m) => m.id));
+      const ids = (await api(`provider/${p.id}/models`)).filter((x) => !have.has(x));
+      for (const r of [...rows.children]) if (!r.querySelector("[name=id]").value) r.remove();
+      rows.append(...ids.map((id) => modelRow({ id })));
+      info.textContent = `${ids.length} model baru`;
+    } catch (e) { info.textContent = e.message; }
+  };
+  openForm(p ? "Ubah " + p.name : "Tambah provider", [
+    h("div", { className: "two" }, field("name", "Nama", { value: p?.name || "", required: true }), field("prefix", "Prefix, dipakai sebagai prefix/model", { value: p?.prefix || "", required: true })),
+    h("div", { className: "two" }, field("baseUrl", "Base URL", { value: p?.baseUrl || "", required: true, placeholder: "https://contoh.com/v1" }),
+      h("label", null, "Format", (f.type = h("select", null, h("option", { value: "openai", selected: p?.type !== "anthropic" }, "OpenAI (chat/completions)"), h("option", { value: "anthropic", selected: p?.type === "anthropic" }, "Anthropic (messages)"))))),
+    p?.keys.length > 0 && h("div", null, h("span", { className: "dim" }, "API key tersimpan, centang untuk menghapus"),
+      p.keys.map((k, i) => h("label", { className: "row" }, h("input", { type: "checkbox", onchange: (e) => (e.target.checked ? removed.add(i) : removed.delete(i)) }), h("code", null, k)))),
+    field("addKeys", "Tambah API key dari provider, satu per baris", { rows: 2, spellcheck: false, autocomplete: "off" }, "textarea"),
+    h("div", null, h("span", { className: "dim" }, "Model dan harga dalam USD per 1 juta token. Harga boleh kosong."), rows,
+      h("div", { className: "bar" }, btn("Tambah model", () => rows.append(modelRow())), p && btn("Ambil dari provider", pull), info)),
+    field("timeout", "Batas tunggu jawaban pertama dalam detik, kosong = otomatis", { type: "number", min: 1, value: p?.timeout || "" }),
+  ], () => api("provider", "POST", { id: p?.id, name: f.name.value, prefix: f.prefix.value, baseUrl: f.baseUrl.value, type: f.type.value, addKeys: f.addKeys.value, removeKeys: [...removed], timeout: f.timeout.value, enabled: p?.enabled !== false, models: read() }),
+    p && (() => api("provider/" + p.id, "DELETE")));
+}
+function editRoute(r) {
+  const name = h("input", { value: r?.name || "", required: true, placeholder: "utama" });
+  const choose = (o, now) => h("select", null, Object.entries(o).map(([v, l]) => h("option", { value: v, selected: v === now }, l)));
+  const strategy = choose(STRATEGY, r?.strategy || "belajar"), effort = choose(EFFORT, r ? r.effort || "" : "auto");
+  const targets = h("textarea", { rows: 5, spellcheck: false, value: r?.targets.join("\n") || "" });
+  const known = state.providers.flatMap((p) => p.models.map((m) => `${p.prefix}/${m.id}`));
+  const pick = h("select", { onchange: () => { if (pick.value) { targets.value = (targets.value.trim() + "\n" + pick.value).trim(); pick.value = ""; } } }, h("option", { value: "" }, "Pilih untuk menambahkan"), known.map((k) => h("option", { value: k }, k)));
+  const about = h("p", { className: "dim" }), tell = () => { about.textContent = strategy.value === "belajar" ? "Pesanmu berikutnya jadi nilai untuk jawaban sebelumnya. Keluhan seperti “masih salah” menaikkan percakapan itu ke model yang lebih kuat. 1 dari 12 percakapan mencoba model yang lebih ringan. Isi pesan tidak disimpan." : ""; };
+  strategy.onchange = tell; tell();
+  openForm(r ? "Ubah " + r.name : "Tambah rute", [h("label", null, "Nama", name),
+    h("div", { className: "two" }, h("label", null, "Cara memilih", strategy), h("label", null, "Penalaran (reasoning)", effort)), about,
+    h("label", null, "Model yang tersedia", pick), h("label", null, "Tujuan, satu per baris, yang terkuat paling atas", targets)],
+    () => api("route", "POST", { oldName: r?.name, name: name.value, strategy: strategy.value, effort: effort.value, targets: targets.value.split("\n") }).then(() => null),
+    r && (() => api("route/" + encodeURIComponent(r.name), "DELETE")));
+}
+
+// ---- drawing and live updates ----
+
+const PAGES = { pantau: () => drawMonitor(monitor), riwayat: () => drawHistory(monitor), provider: drawProviders, rute: drawRoutes, api: drawApi, aplikasi: drawTools };
+const ACTIONS = { pantau: ranges, riwayat: ranges, provider: () => h("div", { className: "push" }, add("Tambah provider", () => editProvider())), rute: () => h("div", { className: "push" }, add("Tambah rute", () => editRoute())) };
+const usesLog = (k) => k === "pantau" || k === "riwayat";
+function draw() {
+  const key = document.activeElement?.dataset?.k, [title, about] = TABS[tab];
+  const g = tab === "aplikasi" && guides.find((x) => x.id === location.hash.split("/")[1]);
+  $("head").replaceChildren(...(g ? [h("button", { type: "button", className: "small", "aria-label": "Kembali ke semua aplikasi", style: "display:grid;place-items:center;width:36px;padding:0", onclick: () => go("aplikasi") }, icon("balik")), appTile(g)] : []),
+    h("div", null, h("h1", null, g ? g.name : title), h("p", null, g ? g.about : about)), ...(ACTIONS[tab] ? [ACTIONS[tab]()] : []));
+  const parts = PAGES[tab]();
+  if (parts[0] !== $("page").firstChild) $("page").replaceChildren(...parts); // Pemantauan stays in place and updates itself
+  if (board && tab === "pantau") { board.map.data(monitor[0].flows); board.map.traffic(active, []); }
+  $("run").className = "run"; $("run").replaceChildren(h("b", null, "Berjalan"), `127.0.0.1:${state.port}`);
+  if (key) [...document.querySelectorAll("main [data-k]")].find((x) => x.dataset.k === key)?.focus();
+}
+async function refresh() {
+  const now = tab;
+  try {
+    const [s, m, t, k] = await Promise.all([api("state"), usesLog(now) ? Promise.all([api("usage?days=" + days), api("log")]) : null, now === "aplikasi" ? api("apps") : null, now === "api" ? api("usage?days=30") : null, guides.length ? null : api("guides").then((g) => { guides = g; })]);
+    if (now !== tab) return;
+    state = s; if (m) monitor = m; if (t) tools = t; if (k) keyUse = k.clients;
+    draw();
+  } catch (e) { console.error(e); $("run").className = "run down"; $("run").replaceChildren(h("b", null, "Terputus")); $("page").replaceChildren(empty("Lajur tidak menjawab. Buka lagi Lajur dari menu Start.")); }
+}
+// The server pushes a line when a request starts, moves, or ends. Nothing runs while the page is hidden.
+let line = null, soon = 0;
+const later = () => { soon ||= setTimeout(() => { soon = 0; refresh(); }, 400); };
+async function listen() {
+  line?.abort();
+  if (document.hidden) return;
+  const me = (line = new AbortController());
+  try {
+    const r = await fetch("/api/live", { headers: { "x-lajur": "1" }, signal: me.signal }), reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    await refresh();
+    for (let buf = ""; ;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const lines = buf.split("\n"); buf = lines.pop();
+      if (!lines.length) continue;
+      const news = lines.filter(Boolean).map((l) => JSON.parse(l)), ended = news.flatMap((n) => n.done || []);
+      active = news.at(-1).active;
+      if (board && state && tab === "pantau") board.map.traffic(active, ended);
+      if (ended.length && usesLog(tab)) later();
+    }
+  } catch { if (!me.signal.aborted) await refresh(); }
+  if (!me.signal.aborted) setTimeout(() => { if (line === me) listen(); }, 2000);
+}
+function theme(next) {
+  if (next) localStorage.setItem("tema", next);
+  const now = localStorage.getItem("tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), other = now === "dark" ? "light" : "dark", text = other === "dark" ? "Tema gelap" : "Tema terang";
+  if (localStorage.getItem("tema")) document.documentElement.style.colorScheme = now;
+  $("theme").replaceChildren(icon(other)); $("theme").title = text; $("theme").setAttribute("aria-label", text);
+  $("theme").onclick = () => { theme(other); if (state) draw(); };
+  // In the Lajur window the title bar takes the same colour as the page.
+  const hex = (v) => { const p = h("i", { style: `color:var(${v})` }); document.body.append(p); const c = getComputedStyle(p).color.match(/\d+/g).slice(0, 3); p.remove(); return "#" + c.map((x) => Number(x).toString(16).padStart(2, "0")).join(""); };
+  window.chrome?.webview?.postMessage(`${hex("--bg")} ${hex("--ink")}`);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => theme());
+document.addEventListener("visibilitychange", listen);
+addEventListener("focus", () => { if (tab === "aplikasi" && !$("dlg").open && !$("ask").open) refresh(); });
+addEventListener("hashchange", () => { const k = fromHash(); if (!k) return; tab = k; drawTabs(); refresh(); scrollTo(0, 0); });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && state && !document.querySelector("dialog[open]")) { e.preventDefault(); openFinder(); } });
+$("find").append(icon("cari"), h("span", null, "Cari"), h("kbd", null, "Ctrl K")); $("find").setAttribute("aria-label", "Cari cepat"); $("find").onclick = () => state && openFinder();
+$("base").onclick = (e) => copy(`http://127.0.0.1:${state.port}/v1`)(e);
+if (window.chrome?.webview) document.documentElement.classList.add("own");
+$("mark").append(icon("logo"));
+theme(); drawTabs(); listen();
+</script>
+</body>
+</html>
