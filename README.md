@@ -8,7 +8,7 @@
 
 Router AI yang berjalan di laptop sendiri. Tanpa akun, tanpa server orang lain, tanpa satu pun paket npm tambahan.
 
-[Pasang](#pasang) · [Sambungkan aplikasi](#sambungkan-aplikasi) · [Rute yang belajar](#rute-yang-belajar) · [Keamanan](#keamanan)
+[Pasang](#pasang) · [Unduh](https://github.com/Heoths/lajur/releases/latest) · [Sambungkan aplikasi](#sambungkan-aplikasi) · [Rute yang belajar](#rute-yang-belajar) · [Keamanan](#keamanan)
 
 <img src="docs/pemantauan.png" alt="Halaman Pemantauan: permintaan mengalir dari rute ke provider secara langsung, beserta biaya, jumlah permintaan, token, dan jeda awal">
 
@@ -50,7 +50,7 @@ Aplikasi cukup tahu satu alamat. Kalau satu provider gagal, Lajur pindah ke beri
 Butuh [Node.js](https://nodejs.org) 22.13 atau lebih baru.
 
 ```powershell
-npm install -g https://github.com/Heoths/lajur/archive/refs/heads/main.tar.gz
+npm install -g https://github.com/Heoths/lajur/releases/latest/download/lajur.tgz
 lajur pasang
 ```
 
