@@ -15,7 +15,7 @@ function nameFrom(host) {
   return n[0].toUpperCase() + n.slice(1);
 }
 function prefixFrom(name, taken) {
-  const base = name.toLowerCase().replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "provider", used = new Set(taken.map((t) => t.toLowerCase()));
+  const base = name.toLowerCase().split(/[^\w.]/).filter(Boolean).join("-") || "provider", used = new Set(taken.map((t) => t.toLowerCase()));
   let p = base; for (let i = 2; used.has(p); i++) p = `${base}-${i}`;
   return p;
 }
@@ -28,7 +28,7 @@ const SOURCE = { url: "https://models.dev/api.json" };
 const BOOK = path.join(store.DIR, "harga.json"), WEEK = 7 * 864e5;
 // Makers first, so a model gets the price of the company that made it. OpenRouter fills the gaps.
 const MAKERS = ["openai", "anthropic", "google", "deepseek", "xai", "zai", "moonshotai", "alibaba", "xiaomi", "stepfun", "meta", "minimax", "cohere", "mistral", "perplexity", "openrouter"];
-const plainId = (id) => id.toLowerCase().split("/").pop().replace(/:.*$/, "").replace(/\./g, "-");
+const plainId = (id) => id.toLowerCase().split("/").pop().split(":")[0].replace(/\./g, "-");
 const num = (v) => { const n = v == null || v === "" ? NaN : Number(v); return n >= 0 ? n : null; };
 const round = (n) => (n == null ? null : Number(n.toPrecision(6)));
 let tried = 0;
