@@ -150,7 +150,7 @@ Tanpa proses build dan tanpa dependensi. Ubah berkasnya, lalu jalankan lagi.
 |---|---|
 | `server.js` | menerima permintaan, memilih tujuan, pindah saat gagal |
 | `translate.js`, `responses.js` | terjemahan antarformat |
-| `smart.js`, `learn.js` | menilai berat tugas dan belajar dari reaksi |
+| `smart.js`, `learn.js`, `plain.js` | menilai berat tugas dan belajar dari reaksi |
 | `store.js` | setelan dan riwayat (SQLite bawaan Node.js) |
 | `apps.js`, `guides.js` | menyambungkan aplikasi lain |
 | `ui.html` | seluruh tampilan |
@@ -160,7 +160,7 @@ Tanpa proses build dan tanpa dependensi. Ubah berkasnya, lalu jalankan lagi.
 node --test test.js
 ```
 
-36 pengujian berjalan dengan provider tiruan, termasuk sepuluh panggilan bersamaan dan pengembalian setelan aplikasi. Perintah `sambung` juga dicoba dengan program aslinya untuk Codex, OpenCode, Kilo CLI, Qwen Code, Copilot CLI, dan Crush. Sisanya mengikuti dokumentasi resminya, tetapi belum dicoba dengan program aslinya.
+37 pengujian berjalan dengan provider tiruan, termasuk sepuluh panggilan bersamaan dan pengembalian setelan aplikasi. Perintah `sambung` juga dicoba dengan program aslinya untuk Codex, OpenCode, Kilo CLI, Qwen Code, Copilot CLI, dan Crush. Sisanya mengikuti dokumentasi resminya, tetapi belum dicoba dengan program aslinya.
 
 ## Terima kasih
 

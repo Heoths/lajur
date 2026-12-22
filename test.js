@@ -498,3 +498,11 @@ test("sepuluh panggilan bareng: tidak antre dan jawabannya tidak tertukar", asyn
   const status = await Promise.all(abc.map((_, i) => call("/v1/chat/completions", { model: `a/model${i + 1}`, messages: [{ role: "user", content: "x" }] }).then((r) => r.status)));
   assert.deepEqual(status.map((x) => x === 200), abc.map((_, i) => i !== 2));
 });
+
+test("catatan alat dibuang dari pesan, dan teks jahat tidak memperlambat", () => {
+  const plain = require("./plain"), A = "<system-reminder>", B = "</system-reminder>";
+  assert.equal(plain(`${A}x${B} halo ${A}y\nz${B}dunia`), "halo dunia");
+  assert.equal(plain(`halo ${A}tidak ditutup`), `halo ${A}tidak ditutup`);
+  assert.equal(plain(""), "");
+  const t = performance.now(); plain(A.repeat(200000)); assert.ok(performance.now() - t < 500);
+});

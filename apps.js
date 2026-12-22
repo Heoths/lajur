@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { execSync } = require("node:child_process");
+const { execFileSync } = require("node:child_process");
 const store = require("./store");
 const { config } = store;
 
@@ -110,7 +110,8 @@ function openCodeFile() {
   return fs.existsSync(c) ? c : path.join(dir, "opencode.json");
 }
 function openCodeMajor() {
-  try { return Number(/(\d+)\./.exec(execSync(`"${which("opencode")}" --version`, { timeout: 15000, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }).toString())?.[1]) || 2; } catch { return 2; }
+  const exe = which("opencode") || "", [cmd, args] = exe.endsWith(".cmd") ? ["cmd.exe", ["/d", "/c", exe, "--version"]] : [exe, ["--version"]];
+  try { return Number(/(\d+)\./.exec(execFileSync(cmd, args, { timeout: 15000, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }).toString())?.[1]) || 2; } catch { return 2; }
 }
 const json = (file, values, lists = () => []) => ({
   file, on: (f, model, saved, key, names) => jsonOn(f, values(model, key, names), saved, lists(names, key)), off: (f, saved) => jsonOff(f, saved, lists([], "")),

@@ -1,5 +1,6 @@
 // The "belajar" strategy: the next thing you say in a conversation is the grade for the previous answer.
 // Only counters are stored (level, model, fine, complained). No prompt text is ever written down.
+const plain = require("./plain");
 const S = require("./smart");
 const store = require("./store");
 
@@ -37,7 +38,7 @@ function humanTurns(body) {
   for (const m of body.messages || []) {
     if (m.role !== "user") continue;
     if (Array.isArray(m.content) && m.content.some((b) => b.type === "tool_result")) continue;
-    const t = (typeof m.content === "string" ? m.content : (m.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n")).replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "").trim();
+    const t = plain(typeof m.content === "string" ? m.content : (m.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n"));
     if (t) out.push(t);
   }
   return out;

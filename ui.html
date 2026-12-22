@@ -344,7 +344,7 @@ const TABS = {
 };
 const GROUPS = { Lihat: ["pantau", "riwayat"], Atur: ["provider", "rute"], Pakai: ["api", "aplikasi"] };
 const RANGE = [[1, "Hari ini"], [7, "7 hari"], [30, "30 hari"], [3650, "Semua"]];
-const fromHash = () => { const k = location.hash.slice(1).split("/")[0]; return TABS[k] ? k : null; };
+const fromHash = () => { const k = location.hash.slice(1).split("/")[0]; return Object.hasOwn(TABS, k) ? k : null; };
 let tab = fromHash() || "pantau", days = 1, state = null, tools = [], active = [], monitor = null, keyUse = [];
 const open = new Set(), demo = { key: "", model: "" };
 

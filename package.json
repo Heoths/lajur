@@ -1,6 +1,6 @@
 {
   "name": "lajur",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Router AI lokal yang ringan: satu Base URL untuk semua provider, dengan rute yang belajar dari reaksimu.",
   "private": true,
   "license": "MIT",
@@ -17,6 +17,7 @@
     "store.js",
     "responses.js",
     "smart.js",
+    "plain.js",
     "learn.js",
     "guides.js",
     "apps.js",

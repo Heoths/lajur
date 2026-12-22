@@ -1,4 +1,5 @@
 // How hard is this request, how much reasoning should it get, and what did each provider refuse before.
+const plain = require("./plain");
 const EFFORTS = ["low", "medium", "high", "max"];
 const LEVELS = ["ringan", "sedang", "berat"];
 
@@ -6,7 +7,7 @@ const HARD = /\b(debug|refactor\w*|arsitektur|architect\w*|optimi\w+|algorit\w+|
 const EASY = /\b(terjemah\w*|translate|ringkas\w*|summar\w+|judul|title|salam|halo|hai|hello|hi|format|rename|ganti nama|perbaiki ejaan|typo)\b/i;
 
 function scoreText(t) {
-  t = t.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "").trim();
+  t = plain(t);
   if (!t) return 0;
   let s = Math.min(new Set((t.match(HARD) || []).map((w) => w.toLowerCase())).size, 3);
   if (t.length > 1200) s++;
